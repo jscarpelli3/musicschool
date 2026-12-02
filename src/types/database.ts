@@ -3266,10 +3266,11 @@ export type Database = {
         Row: {
           amount_cents: number
           approval_request_id: string | null
+          collection_mandate_id: string | null
           billing_account_id: string
           billing_period_id: string
           created_at: string
-          created_by: string
+          created_by: string | null
           currency: string
           failed_at: string | null
           failure_code: string | null
@@ -3291,10 +3292,11 @@ export type Database = {
         Insert: {
           amount_cents: number
           approval_request_id?: string | null
+          collection_mandate_id?: string | null
           billing_account_id: string
           billing_period_id: string
           created_at?: string
-          created_by: string
+          created_by?: string | null
           currency: string
           failed_at?: string | null
           failure_code?: string | null
@@ -3316,10 +3318,11 @@ export type Database = {
         Update: {
           amount_cents?: number
           approval_request_id?: string | null
+          collection_mandate_id?: string | null
           billing_account_id?: string
           billing_period_id?: string
           created_at?: string
-          created_by?: string
+          created_by?: string | null
           currency?: string
           failed_at?: string | null
           failure_code?: string | null
@@ -3351,6 +3354,13 @@ export type Database = {
             columns: ["school_id", "approval_request_id"]
             isOneToOne: false
             referencedRelation: "billing_approval_requests"
+            referencedColumns: ["school_id", "id"]
+          },
+          {
+            foreignKeyName: "payment_attempts_collection_mandate_fkey"
+            columns: ["school_id", "collection_mandate_id"]
+            isOneToOne: false
+            referencedRelation: "billing_collection_mandates"
             referencedColumns: ["school_id", "id"]
           },
           {
@@ -5440,6 +5450,49 @@ export type Database = {
           school_name: string
         }[]
       }
+      list_automatic_statement_notice_candidates: {
+        Args: { p_limit?: number }
+        Returns: {
+          amount_cents: number
+          billing_account_id: string
+          billing_period_id: string
+          currency: string
+          notice_days: number
+          period_label: string
+          reply_to_email: string | null
+          school_id: string
+          school_name: string
+        }[]
+      }
+      prepare_automatic_billing_statement_notice: {
+        Args: {
+          p_body_sha256: string
+          p_billing_period_id: string
+          p_from_address: string
+          p_school_id: string
+          p_subject: string
+        }
+        Returns: {
+          idempotency_key: string
+          notice_delivery_id: string
+          recipient_email: string
+        }[]
+      }
+      claim_due_automatic_invoice_collections: {
+        Args: { p_livemode: boolean; p_limit?: number }
+        Returns: {
+          amount_cents: number
+          billing_account_id: string
+          billing_period_id: string
+          currency: string
+          idempotency_key: string
+          payment_attempt_id: string
+          school_id: string
+          stripe_account: string
+          stripe_customer: string
+          stripe_payment_method: string
+        }[]
+      }
       prepare_billing_approval_reminder: {
         Args: {
           p_approval_request_id: string
@@ -6476,6 +6529,20 @@ export type Database = {
       mark_billing_statement_notice_reconciliation_required: {
         Args: { p_delivery_id: string }
         Returns: undefined
+      }
+      record_platform_incident: {
+        Args: {
+          p_fingerprint: string
+          p_metadata?: Json
+          p_provider: string
+          p_school_id?: string | null
+          p_severity: string
+          p_source_id?: string | null
+          p_source_kind: string
+          p_summary: string
+          p_title: string
+        }
+        Returns: string
       }
       revise_submitted_billing_period: {
         Args: { p_billing_period_id: string; p_school_id: string }

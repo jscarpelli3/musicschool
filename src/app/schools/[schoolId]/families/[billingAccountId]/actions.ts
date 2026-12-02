@@ -42,6 +42,7 @@ export type PreparedInvoice = {
   payerReviewReason: string | null;
   payerReviewNote: string | null;
   hasActivePaymentMethod: boolean;
+  automaticPaymentState: string | null;
   latestPaymentAttempt: { id: string; status: string; failureMessage: string | null; usesSavedMethod: boolean; hostedLinkOpen: boolean } | null;
   settlements: Array<{ id: string; entryType: string; method: string | null; amountCents: number; occurredAt: string; reference: string | null; note: string | null; sourceEntryId: string | null }>;
   stripePayments: Array<{ id: string; amountCents: number; succeededAt: string | null }>;
@@ -115,7 +116,7 @@ async function readBillingApprovalEmailDetails(schoolId: string, billingPeriodId
 
 async function readPreparedInvoice(schoolId: string, billingAccountId: string, periodId: string): Promise<PreparedInvoice | null> {
   const supabase = await createClient();
-  const [{ data: period }, { data: account }, { data: lines }, { data: outstandingLessons }, { data: approvals }, { data: attempts }, { data: methods }, { data: settlements }] = await Promise.all([
+  const [{ data: period }, { data: account }, { data: lines }, { data: outstandingLessons }, { data: approvals }, { data: attempts }, { data: methods }, { data: settlements }, { data: readiness }] = await Promise.all([
     supabase.from("billing_periods").select("id,label,amount_due_cents,currency,status,collection_method").eq("school_id", schoolId).eq("billing_account_id", billingAccountId).eq("id", periodId).single(),
     supabase.from("billing_accounts").select("name").eq("school_id", schoolId).eq("id", billingAccountId).single(),
     supabase.from("billing_line_items").select("id,description,service_date,amount_cents,source_type,source_id,metadata").eq("school_id", schoolId).eq("billing_period_id", periodId).order("service_date", { ascending: true, nullsFirst: false }).order("created_at"),
@@ -124,6 +125,7 @@ async function readPreparedInvoice(schoolId: string, billingAccountId: string, p
     supabase.from("payment_attempts").select("id,status,failure_message,payment_method_id,amount_cents,succeeded_at").eq("school_id", schoolId).eq("billing_period_id", periodId).order("created_at", { ascending: false }),
     supabase.from("billing_payment_methods").select("id").eq("school_id", schoolId).eq("billing_account_id", billingAccountId).eq("status", "active").limit(1),
     supabase.from("invoice_settlement_entries").select("id,entry_type,method,amount_cents,occurred_at,reference,note,source_entry_id").eq("school_id",schoolId).eq("billing_period_id",periodId).order("created_at"),
+    supabase.rpc("get_billing_collection_readiness", { p_school_id: schoolId, p_billing_period_id: periodId }).maybeSingle(),
   ]);
   if (!period || !account || !lines) return null;
   const lessonSourceIds=lines.filter((line)=>line.source_type==="lesson"&&line.source_id).map((line)=>line.source_id as string);
@@ -163,6 +165,7 @@ async function readPreparedInvoice(schoolId: string, billingAccountId: string, p
     payerReviewReason: approvals?.[0]?.approval_status === "rejected" ? approvals[0].rejection_reason_code : null,
     payerReviewNote: approvals?.[0]?.approval_status === "rejected" ? approvals[0].rejection_note : null,
     hasActivePaymentMethod: Boolean(methods?.length),
+    automaticPaymentState: readiness?.authorization_source === "active_mandate" ? readiness.readiness : null,
     latestPaymentAttempt: latestAttempt ? { id: latestAttempt.id, status: latestAttempt.status, failureMessage: latestAttempt.failure_message, usesSavedMethod: Boolean(latestAttempt.payment_method_id), hostedLinkOpen: Boolean(activeCheckout.data) } : null,
     settlements: (settlements ?? []).map((entry)=>({ id:entry.id,entryType:entry.entry_type,method:entry.method,amountCents:entry.amount_cents,occurredAt:entry.occurred_at,reference:entry.reference,note:entry.note,sourceEntryId:entry.source_entry_id })),
     stripePayments: succeededAttempts.map((item)=>({ id:item.id,amountCents:item.amount_cents,succeededAt:item.succeeded_at })),
