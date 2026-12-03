@@ -38,7 +38,7 @@ export function LessonStatusStrip({ schoolId, lessons, monthLabel }: { schoolId:
         const outcome = outcomes[lesson.outcome];
         const showTooltip = (element: HTMLElement) => { const bounds = element.getBoundingClientRect(); setTooltip({ lessonId: lesson.id, left: Math.min(window.innerWidth - 136, Math.max(136, bounds.left + bounds.width / 2)), top: bounds.top - 8 }); };
         return <span key={lesson.id} className="min-w-4 flex-1">
-          <Link href={`/schools/${schoolId}?lesson=${lesson.id}#school-calendar`} aria-label={`${outcome.label}, ${lesson.dateLabel}, ${lesson.timeLabel}, ${lesson.productName} with ${lesson.teacherName} at ${lesson.placeName}. ${outcome.action}.`} onMouseEnter={(event) => showTooltip(event.currentTarget)} onMouseLeave={() => setTooltip(null)} onFocus={(event) => showTooltip(event.currentTarget)} onBlur={() => setTooltip(null)} className={`block h-3 w-full rounded-sm outline-none transition-transform hover:scale-y-150 focus-visible:scale-y-150 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${outcome.mark}`} />
+          <Link href={`/schools/${schoolId}?lesson=${lesson.id}#school-calendar`} aria-label={`${outcome.label}, ${lesson.dateLabel}, ${lesson.timeLabel}, ${lesson.productName} with ${lesson.teacherName} at ${lesson.placeName}. ${outcome.action}.`} onMouseEnter={(event) => showTooltip(event.currentTarget)} onMouseLeave={() => setTooltip(null)} onFocus={(event) => showTooltip(event.currentTarget)} onBlur={() => setTooltip(null)} className={`block h-3 w-full rounded-control outline-none transition-transform hover:scale-y-150 focus-visible:scale-y-150 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${outcome.mark}`} />
         </span>;
       })}
     </div>
@@ -52,7 +52,7 @@ export function LessonStatusStrip({ schoolId, lessons, monthLabel }: { schoolId:
         <span className="block opacity-75">{lesson?.placeName}</span>
         <span className="mt-2 block border-t border-canvas/20 pt-2 opacity-65">{outcome.action}</span>
       </span>;
-    })(), document.body) : null}
+    })(), document.querySelector<HTMLElement>("[data-school-theme]") ?? document.body) : null}
     <p className="mt-2 text-xs leading-5 text-muted">{lessons.length ? Object.entries(counts).map(([outcome, count]) => `${count} ${outcomes[outcome as LessonOutcome].label.toLowerCase()}`).join(" · ") : `No lessons in ${monthLabel}`}</p>
   </div>;
 }
