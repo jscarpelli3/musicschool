@@ -39,6 +39,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      automatic_payment_authorization_requests: {
+        Row: {
+          billing_account_id: string
+          cancelled_at: string | null
+          completed_at: string | null
+          created_at: string
+          created_by: string
+          expires_at: string
+          id: string
+          school_id: string
+          status: string
+          token_hash: string
+        }
+        Insert: {
+          billing_account_id: string
+          cancelled_at?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by: string
+          expires_at: string
+          id?: string
+          school_id: string
+          status?: string
+          token_hash: string
+        }
+        Update: {
+          billing_account_id?: string
+          cancelled_at?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          id?: string
+          school_id?: string
+          status?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automatic_payment_authorizati_school_id_billing_account_id_fkey"
+            columns: ["school_id", "billing_account_id"]
+            isOneToOne: false
+            referencedRelation: "billing_accounts"
+            referencedColumns: ["school_id", "id"]
+          },
+          {
+            foreignKeyName: "automatic_payment_authorization_requests_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_log: {
         Row: {
           action: string
@@ -528,7 +582,8 @@ export type Database = {
           revoked_at: string | null
           school_id: string
           scope: string
-          source_approval_request_id: string
+          source_approval_request_id: string | null
+          source_authorization_request_id: string | null
           status: string
           superseded_at: string | null
           terms_sha256: string
@@ -550,7 +605,8 @@ export type Database = {
           revoked_at?: string | null
           school_id: string
           scope?: string
-          source_approval_request_id: string
+          source_approval_request_id?: string | null
+          source_authorization_request_id?: string | null
           status?: string
           superseded_at?: string | null
           terms_sha256: string
@@ -572,7 +628,8 @@ export type Database = {
           revoked_at?: string | null
           school_id?: string
           scope?: string
-          source_approval_request_id?: string
+          source_approval_request_id?: string | null
+          source_authorization_request_id?: string | null
           status?: string
           superseded_at?: string | null
           terms_sha256?: string
@@ -600,6 +657,13 @@ export type Database = {
             columns: ["school_id", "source_approval_request_id"]
             isOneToOne: false
             referencedRelation: "billing_approval_requests"
+            referencedColumns: ["school_id", "id"]
+          },
+          {
+            foreignKeyName: "billing_collection_mandates_source_authorization_fkey"
+            columns: ["school_id", "source_authorization_request_id"]
+            isOneToOne: false
+            referencedRelation: "automatic_payment_authorization_requests"
             referencedColumns: ["school_id", "id"]
           },
         ]
@@ -5372,6 +5436,15 @@ export type Database = {
       }
     }
     Functions: {
+      accept_automatic_payment_authorization: {
+        Args: {
+          p_advance_notice_days: number
+          p_evidence?: Json
+          p_monthly_cap_cents: number | null
+          raw_token: string
+        }
+        Returns: string
+      }
       activate_my_teacher_memberships: { Args: never; Returns: number }
       add_billing_adjustment: {
         Args: {
@@ -5991,6 +6064,22 @@ export type Database = {
           school_name: string
         }[]
       }
+      get_automatic_payment_authorization: {
+        Args: { raw_token: string }
+        Returns: {
+          active_mandate_id: string | null
+          advance_notice_days: number | null
+          billing_account_name: string
+          currency: string
+          eligible: boolean
+          expires_at: string
+          monthly_cap_cents: number | null
+          payment_method_label: string | null
+          payment_method_last_four: string | null
+          reason: string | null
+          school_name: string
+        }[]
+      }
       get_billing_approval: {
         Args: { raw_token: string }
         Returns: {
@@ -6153,7 +6242,10 @@ export type Database = {
         }
         Returns: string
       }
-      is_school_member: { Args: { target_school_id: string }; Returns: boolean }
+      is_school_member: {
+        Args: { target_school_id: string }
+        Returns: boolean
+      }
       lock_family_billing_period: {
         Args: { p_billing_period_id: string; p_school_id: string }
         Returns: string
@@ -6685,7 +6777,11 @@ export type Database = {
         Returns: Json
       }
       submit_assigned_teacher_cancellation: {
-        Args: { p_lesson_event_id: string; p_request_note?: string; p_school_id: string }
+        Args: {
+          p_lesson_event_id: string
+          p_request_note?: string
+          p_school_id: string
+        }
         Returns: Json
       }
       get_my_school_capabilities: {
@@ -6697,7 +6793,11 @@ export type Database = {
         Returns: boolean
       }
       submit_school_cancellation: {
-        Args: { p_lesson_event_id: string; p_request_note: string; p_school_id: string }
+        Args: {
+          p_lesson_event_id: string
+          p_request_note: string
+          p_school_id: string
+        }
         Returns: Json
       }
       sync_cancellation_policy_outcomes_from_rules: {
@@ -6761,8 +6861,7 @@ export type Tables<
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
@@ -6786,8 +6885,7 @@ export type TablesInsert<
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
@@ -6811,8 +6909,7 @@ export type TablesUpdate<
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema["Enums"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
   EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }

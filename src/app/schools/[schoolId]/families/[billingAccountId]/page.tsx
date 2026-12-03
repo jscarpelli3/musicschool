@@ -16,6 +16,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { loadServiceEntitlements } from "@/lib/scheduling/service-entitlements";
 import { CardSetupControls } from "./card-setup-controls";
+import { AutomaticPaymentRequest } from "./automatic-payment-request";
 import { BillingDraftForm } from "./billing-draft-form";
 import { BillingApprovalEmail } from "./billing-approval-email";
 import { InvoicePaymentCollection } from "@/components/billing/invoice-payment-collection";
@@ -1286,11 +1287,11 @@ export default async function FamilyDetailPage({
                               : "stripe_or_outside"
                           }
                           hasLocalOfferingLines={periodLines.some((line) => {
-                    const metadata =
-                      line.metadata &&
-                      typeof line.metadata === "object" &&
-                      !Array.isArray(line.metadata)
-                        ? line.metadata
+                            const metadata =
+                              line.metadata &&
+                              typeof line.metadata === "object" &&
+                              !Array.isArray(line.metadata)
+                                ? line.metadata
                                 : {};
                             const state =
                               "offering_catalog_state_at_lock" in metadata
@@ -1437,6 +1438,13 @@ export default async function FamilyDetailPage({
                 billingAccountId={billingAccountId}
                 activeMethodCount={activePaymentMethodCount}
                 disabled={!stripeReady}
+              />
+            ) : null}
+            {canManagePayments && hasActivePaymentMethod ? (
+              <AutomaticPaymentRequest
+                schoolId={schoolId}
+                billingAccountId={billingAccountId}
+                active={autoChargeActive}
               />
             ) : null}
             {canManagePayments && (setupRequestsResult.data ?? []).length ? (
