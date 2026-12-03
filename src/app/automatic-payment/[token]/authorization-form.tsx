@@ -30,6 +30,10 @@ export function AuthorizationForm({
         {lastFour ? ` ending in ${lastFour}` : ""} only after your selected
         notice period.
       </p>
+      <p className="mt-3 text-xs leading-5 text-muted">
+        This is optional. Your payment method is already saved securely with
+        Stripe.
+      </p>
       <div className="mt-6 grid gap-5 sm:grid-cols-2">
         <label className="text-xs text-muted">
           Monthly maximum
@@ -78,6 +82,13 @@ export function AuthorizationForm({
           idleLabel="Hold to authorize automatic payment"
           refreshOnSuccess
         />
+        <button
+          type="button"
+          onClick={() => window.close()}
+          className="mt-4 text-sm text-muted underline-offset-4 hover:text-ink hover:underline"
+        >
+          Not now
+        </button>
       </div>
     </section>
   );
