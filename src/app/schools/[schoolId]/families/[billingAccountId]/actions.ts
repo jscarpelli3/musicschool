@@ -60,6 +60,7 @@ export type BillingApprovalEmailState = { ok: boolean; message: string };
 export type BillingStatementNoticeState = { ok: boolean; message: string };
 export type BillingContactEmailState = { ok: boolean; message: string };
 export type FamilyRecordState = { ok: boolean; message: string };
+export type PayerRecordState = { ok: boolean; message: string };
 export type BillingAdjustmentState = { ok: boolean; message: string };
 export type PreparedInvoice = {
   id: string;
@@ -184,6 +185,50 @@ export async function updateFamilyRecord(
   revalidatePath(`/schools/${schoolId}`);
   revalidatePath(`/schools/${schoolId}/families`);
   return { ok: true, message: "Family record saved." };
+}
+
+export async function updatePayerRecord(
+  schoolId: string,
+  billingAccountId: string,
+  previous: PayerRecordState,
+  formData: FormData,
+): Promise<PayerRecordState> {
+  void previous;
+  const path = `/schools/${schoolId}/families/${billingAccountId}`;
+  const accountName = String(formData.get("accountName") ?? "").trim();
+  const firstName = String(formData.get("firstName") ?? "").trim();
+  const lastName = String(formData.get("lastName") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const rawPhone = String(formData.get("phone") ?? "").trim();
+  const phone = rawPhone ? normalizeE164(rawPhone) : "";
+  if (!firstName && !lastName) return { ok: false, message: "Enter at least a first or last name for the payer." };
+  if (!accountName || accountName.length > 120 || firstName.length > 80 || lastName.length > 80) return { ok: false, message: "Check the payer and account names." };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 320) return { ok: false, message: "Enter a valid payer email address." };
+  if (rawPhone && !phone) return { ok: false, message: "Enter a valid mobile number, including country code when outside the US, or leave it blank." };
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth?.claims?.sub) redirect(`/login?next=${path}`);
+  if (!(await checkSchoolCapability(supabase, schoolId, "school.billing.manage"))) return { ok: false, message: "You do not have permission to edit this payer." };
+  try {
+    await ensurePortalAuthIdentity(email);
+  } catch {
+    return { ok: false, message: "The payer portal identity could not be prepared, so nothing changed. Try again shortly." };
+  }
+  const { data: cancelledCount, error } = await supabase.rpc("update_payer_record", {
+    p_school_id: schoolId,
+    p_billing_account_id: billingAccountId,
+    p_account_name: accountName,
+    p_first_name: firstName,
+    p_last_name: lastName,
+    p_email: email,
+    p_phone: phone ?? "",
+  });
+  if (error?.message.includes("duplicate_payer_email")) return { ok: false, message: "This email already belongs to another payer at this school." };
+  if (error) return { ok: false, message: "The payer record could not be saved. Nothing changed." };
+  revalidatePath(path);
+  revalidatePath(`/schools/${schoolId}`);
+  revalidatePath(`/schools/${schoolId}/families`);
+  return { ok: true, message: cancelledCount ? `Payer information saved. ${cancelledCount} old approval ${cancelledCount === 1 ? "link was" : "links were"} cancelled; send the invoice again to the new email.` : "Payer information saved." };
 }
 
 async function readBillingApprovalEmailDetails(

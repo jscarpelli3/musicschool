@@ -6168,6 +6168,15 @@ export type Database = {
           teacher_name: string
         }[]
       }
+      get_client_portal_reschedule_slots: {
+        Args: { p_lesson_event_id: string }
+        Returns: {
+          ends_at: string
+          starts_at: string
+          teacher_id: string
+          teacher_name: string
+        }[]
+      }
       get_client_portal_statements: {
         Args: never
         Returns: {
@@ -6558,6 +6567,14 @@ export type Database = {
         }
         Returns: Json
       }
+      reschedule_client_portal_lesson_to_open_slot: {
+        Args: {
+          p_lesson_event_id: string
+          p_starts_at: string
+          p_teacher_id: string
+        }
+        Returns: Json
+      }
       resolve_owner_lesson_change_request: {
         Args: {
           p_adjustment_amount_cents: number
@@ -6812,6 +6829,18 @@ export type Database = {
         Args: {
           p_billing_account_id: string
           p_email: string
+          p_school_id: string
+        }
+        Returns: number
+      }
+      update_payer_record: {
+        Args: {
+          p_account_name: string
+          p_billing_account_id: string
+          p_email: string
+          p_first_name: string
+          p_last_name: string
+          p_phone: string
           p_school_id: string
         }
         Returns: number

@@ -15,20 +15,14 @@ import { normalizeE164 } from "@/lib/phone";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { loadServiceEntitlements } from "@/lib/scheduling/service-entitlements";
-import { CardSetupControls } from "./card-setup-controls";
-import { AutomaticPaymentRequest } from "./automatic-payment-request";
 import { BillingDraftForm } from "./billing-draft-form";
 import { BillingApprovalEmail } from "./billing-approval-email";
 import { InvoicePaymentCollection } from "@/components/billing/invoice-payment-collection";
 import { InvoiceCollectionMethodControl } from "@/components/billing/invoice-collection-method-control";
-import { BillingContactEmail } from "./billing-contact-email";
-import { BillingContactPhone } from "./billing-contact-phone";
 import { BillingPeriodLock } from "./billing-period-lock";
 import { BillingPeriodUnlock } from "./billing-period-unlock";
 import { ScrollToInvoice } from "./scroll-to-invoice";
 import { BillingPeriodRevise } from "./billing-period-revise";
-import { PaymentMethodRemove } from "./payment-method-remove";
-import { PaymentMethodDefault } from "./payment-method-default";
 import {
   BillingAdjustmentForm,
   BillingAdjustmentRemove,
@@ -43,7 +37,7 @@ import { getStripeMode } from "@/lib/stripe/server";
 import { ServiceLocationForm } from "./service-location-form";
 import { lessonPlaceLabel } from "@/lib/scheduling/lesson-place-label";
 import { personDisplayName } from "@/lib/people/display-name";
-import { FamilyRecordEditor } from "./family-record-editor";
+import { PayerPaymentOverview } from "./payer-payment-overview";
 
 export const dynamic = "force-dynamic";
 
@@ -480,9 +474,6 @@ export default async function FamilyDetailPage({
     (groups[entry.payment_attempt_id] ??= []).push(entry);
     return groups;
   }, {});
-  const activePaymentMethodCount = (methodsResult.data ?? []).filter(
-    (method) => method.status === "active",
-  ).length;
   const readinessResults = canManagePayments
     ? await Promise.all(
         periodIds.map((billingPeriodId) =>
@@ -744,6 +735,23 @@ export default async function FamilyDetailPage({
         </DetailSection>
       ) : null}
 
+      <div id="payment-methods" className="scroll-mt-6">
+        <PayerPaymentOverview
+          schoolId={schoolId}
+          schoolName={school.name}
+          billingAccountId={billingAccountId}
+          accountName={account.name}
+          contact={contact ?? null}
+          canManage={canManagePayments}
+          consentState={smsConsentState ?? "not_enrolled"}
+          methods={methodsResult.data ?? []}
+          setupRequests={setupRequestsResult.data ?? []}
+          stripeReady={stripeReady}
+          autoChargeActive={autoChargeActive}
+          card={card}
+        />
+      </div>
+
       <RecordLessonCalendar
         title="Family lesson calendar"
         description="Lessons for every student on this account. Move between months without leaving the record."
@@ -779,59 +787,6 @@ export default async function FamilyDetailPage({
         timeZone={school.timezone}
         lessonCreationOptions={lessonCreationOptions}
       />
-
-      <DetailSection
-        title="Primary payer"
-        description="The person currently responsible for this billing account."
-      >
-        {contact ? (
-          <div>
-            <p className="font-display text-3xl">{name(contact)}</p>
-            <p className="mt-3 text-xs uppercase tracking-[0.14em] text-brand">
-              {contact.status}
-            </p>
-            {canManagePayments ? (
-              <>
-                <div className="mt-5">
-                  <FamilyRecordEditor
-                    schoolId={schoolId}
-                    billingAccountId={billingAccountId}
-                    accountName={account.name}
-                    firstName={contact.first_name}
-                    lastName={contact.last_name}
-                  />
-                </div>
-                <BillingContactEmail
-                  schoolId={schoolId}
-                  billingAccountId={billingAccountId}
-                  email={contact.email ?? ""}
-                  hasPendingApproval={(approvalRequestsResult.data ?? []).some(
-                    (request) => request.approval_status === "pending",
-                  )}
-                />
-                <BillingContactPhone
-                  schoolId={schoolId}
-                  schoolName={school.name}
-                  billingAccountId={billingAccountId}
-                  phone={contact.phone ?? ""}
-                  consentState={smsConsentState ?? "not_enrolled"}
-                />
-              </>
-            ) : (
-              <>
-                <p className="mt-3 text-sm text-muted">
-                  {contact.email || "No email recorded"}
-                </p>
-                <p className="mt-3 text-sm text-muted">
-                  {contact.phone || "No mobile number recorded"}
-                </p>
-              </>
-            )}
-          </div>
-        ) : (
-          <EmptyDetail>The billing contact record is unavailable.</EmptyDetail>
-        )}
-      </DetailSection>
 
       <DetailSection
         title="Students"
@@ -1369,109 +1324,6 @@ export default async function FamilyDetailPage({
         </DetailSection>
       </div>
 
-      <div id="payment-methods" className="scroll-mt-6">
-        <DetailSection
-          title="Payment methods"
-          description="Safe provider references only. Common Time never stores card numbers or bank credentials."
-        >
-          <div className="space-y-5">
-            {card === "complete" ? (
-              <p className="border-l-2 border-brand pl-4 text-sm text-ink">
-                Stripe received the setup. The saved method will appear here
-                after verified webhook reconciliation.
-              </p>
-            ) : null}
-            {card === "canceled" ? (
-              <p className="border-l-2 border-line pl-4 text-sm text-muted">
-                Card setup was canceled. Nothing was saved.
-              </p>
-            ) : null}
-            {card === "error" ? (
-              <p className="border-l-2 border-danger pl-4 text-sm text-danger">
-                Secure card setup could not start. No card information was
-                collected.
-              </p>
-            ) : null}
-            {(methodsResult.data ?? []).map((method) => (
-              <div
-                key={method.id}
-                className="grid gap-4 border-b border-line pb-5 last:border-0 sm:grid-cols-[1fr_auto]"
-              >
-                <div>
-                  <p className="capitalize">
-                    {method.brand ?? "Payment method"}
-                    {method.last_four ? ` ending in ${method.last_four}` : ""}
-                  </p>
-                  {method.exp_month && method.exp_year ? (
-                    <p className="mt-2 text-xs text-muted">
-                      Expires {method.exp_month}/{method.exp_year}
-                    </p>
-                  ) : null}
-                  <span className="mt-3 block text-xs uppercase tracking-[0.14em] text-brand">
-                    {method.is_default ? "Default" : method.status}
-                  </span>
-                </div>
-                {canManagePayments && method.status !== "detached" ? (
-                  <div className="grid w-full gap-3 sm:w-40">
-                    {method.status === "active" && !method.is_default ? (
-                      <PaymentMethodDefault
-                        schoolId={schoolId}
-                        billingAccountId={billingAccountId}
-                        paymentMethodId={method.id}
-                      />
-                    ) : null}
-                    <PaymentMethodRemove
-                      schoolId={schoolId}
-                      billingAccountId={billingAccountId}
-                      paymentMethodId={method.id}
-                    />
-                  </div>
-                ) : null}
-              </div>
-            ))}
-            {!(methodsResult.data ?? []).length ? (
-              <EmptyDetail>No payment method has been set up.</EmptyDetail>
-            ) : null}
-            {canManagePayments ? (
-              <CardSetupControls
-                schoolId={schoolId}
-                billingAccountId={billingAccountId}
-                activeMethodCount={activePaymentMethodCount}
-                disabled={!stripeReady}
-              />
-            ) : null}
-            {canManagePayments && hasActivePaymentMethod ? (
-              <AutomaticPaymentRequest
-                schoolId={schoolId}
-                billingAccountId={billingAccountId}
-                active={autoChargeActive}
-              />
-            ) : null}
-            {canManagePayments && (setupRequestsResult.data ?? []).length ? (
-              <div className="border-t border-line pt-5">
-                <p className="text-xs uppercase tracking-[0.14em] text-muted">
-                  Recent setup activity
-                </p>
-                <div className="mt-3 space-y-2">
-                  {(setupRequestsResult.data ?? []).map((request) => (
-                    <p
-                      key={request.id}
-                      className="flex justify-between gap-4 text-xs text-muted"
-                    >
-                      <span>
-                        {new Date(request.created_at).toLocaleString()}
-                      </span>
-                      <span className="uppercase text-brand">
-                        {request.status}
-                      </span>
-                    </p>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-          </div>
-        </DetailSection>
-      </div>
     </main>
   );
 }
