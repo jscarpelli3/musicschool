@@ -231,6 +231,8 @@ export async function SchoolWorkspace({ schoolId, view, initialLessonId,previewD
     const schedule = representative ? occurrenceParts(representative.starts_at) : null;
     const frequency = representative?.lesson_series_id ? "Weekly series" : representative ? "One lesson" : "No schedule";
     const payer = details.payers[0];
+    const billingLink = (billingLinkRows ?? []).find((link) => link.student_id === person_id);
+    const familyAccount = billingLink ? billingAccounts.get(billingLink.billing_account_id) : null;
     const primary = details.contacts.find((contact) => contact.isPrimary) ?? details.contacts[0];
     const monthLessons = studentLessons.filter((lesson) => occurrenceParts(lesson.starts_at).month === monthKey).map((lesson) => {
       let outcome: LessonOutcome;
@@ -251,9 +253,9 @@ export async function SchoolWorkspace({ schoolId, view, initialLessonId,previewD
     });
     return [{
       id: person_id,
-      billingAccountId: payer?.accountId ?? null,
+      billingAccountId: familyAccount?.id ?? payer?.accountId ?? null,
       schoolId,
-      family: payer?.accountName ?? `${student.last_name} family`,
+      family: familyAccount?.name ?? payer?.accountName ?? `${student.last_name} family`,
       student: details.name,
       studentFirst: student.preferred_name || student.first_name,
       studentLast: student.last_name,
