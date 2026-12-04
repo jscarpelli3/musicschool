@@ -150,16 +150,16 @@ export async function SchoolWorkspace({ schoolId, view, initialLessonId,previewD
       .flatMap((link) => {
         const account = billingAccounts.get(link.billing_account_id);
         const payer = account ? people.get(account.billing_contact_person_id) : null;
-        return account && payer ? [{
+        return account ? [{
           accountId: account.id,
           accountName: account.name,
-          name: personDisplayName(payer),
-          email: payer.email,
-          phone: payer.phone,
-          selfPaying: payer.id === person_id,
-          relationship: payer.id === person_id
+          name: payer ? personDisplayName(payer) : account.name,
+          email: payer?.email ?? null,
+          phone: payer?.phone ?? null,
+          selfPaying: payer?.id === person_id,
+          relationship: payer?.id === person_id
             ? "self"
-            : (contactRows ?? []).find((contact) => contact.student_id === person_id && contact.contact_person_id === payer.id)?.relationship ?? "payer",
+            : (contactRows ?? []).find((contact) => contact.student_id === person_id && contact.contact_person_id === payer?.id)?.relationship ?? "payer",
         }] : [];
       });
     return [[person_id, { name: displayName, email: student.email, phone: student.phone, contacts, payers }]];
