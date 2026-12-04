@@ -31,6 +31,7 @@ type LessonCalendarProps = {
   rangeEnd: Date;
   timeZone: string;
   schoolContact: { name: string; phone: string | null; email: string | null };
+  readOnly?: boolean;
 };
 
 export function LessonCalendar({
@@ -40,6 +41,7 @@ export function LessonCalendar({
   rangeEnd,
   timeZone,
   schoolContact,
+  readOnly = false,
 }: LessonCalendarProps) {
   const [selectedLesson, setSelectedLesson] =
     useState<LessonCalendarItem | null>(null);
@@ -168,7 +170,7 @@ export function LessonCalendar({
               <dd className="mt-2 text-sm">{selectedLesson.placeName}</dd>
             </div>
           </dl>
-          <PortalRescheduleSlots
+          {!readOnly ? <PortalRescheduleSlots
             lessonId={selectedLesson.lessonId}
             timeZone={timeZone}
             disabled={
@@ -178,8 +180,8 @@ export function LessonCalendar({
                   selectedLesson.pendingRequest,
               )
             }
-          />
-          <LessonRequestControls
+          /> : <p className="mt-6 rounded-control bg-surface p-4 text-sm text-muted">Preview mode · Scheduling controls are available to the family in their portal.</p>}
+          {!readOnly ? <LessonRequestControls
             lessonId={selectedLesson.lessonId}
             timeZone={timeZone}
             schoolContact={schoolContact}
@@ -193,7 +195,7 @@ export function LessonCalendar({
                 [selectedLesson.lessonId]: request,
               }))
             }
-          />
+          /> : null}
         </LessonDrawerShell>
       ) : null}
     </>

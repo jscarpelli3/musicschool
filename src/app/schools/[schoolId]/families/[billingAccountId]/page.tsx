@@ -675,6 +675,7 @@ export default async function FamilyDetailPage({
         title={account.name}
         meta={`${account.status} billing relationship · ${students.length} ${students.length === 1 ? "student" : "students"}`}
       >
+        <Link href={`/schools/${schoolId}/families/${billingAccountId}/portal-preview`} className="rounded-control border border-line bg-surface px-3 py-1.5 text-xs font-medium text-muted transition hover:border-brand hover:text-ink">View as family ↗</Link>
         <span
           className={`rounded-full border px-3 py-1.5 text-xs font-medium ${openPeriods.length ? "border-brand/40 bg-brand/10 text-brand" : "border-line bg-surface text-muted"}`}
         >

@@ -1,0 +1,67 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { LessonCalendar } from "@/components/calendar/lesson-calendar";
+import { billingPeriodDescriptor } from "@/lib/domain/state-descriptors";
+import { personDisplayName } from "@/lib/people/display-name";
+import { lessonPlaceLabel } from "@/lib/scheduling/lesson-place-label";
+import { loadMySchoolCapabilities } from "@/lib/auth/school-capabilities";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+import { CalendarSubscription } from "@/app/portal/calendar-subscription";
+import { AutomaticPaymentSettings } from "@/app/portal/automatic-payment-settings";
+
+export const dynamic = "force-dynamic";
+
+export default async function FamilyPortalPreviewPage({ params }: { params: Promise<{ schoolId: string; billingAccountId: string }> }) {
+  const { schoolId, billingAccountId } = await params;
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth?.claims?.sub) redirect(`/login?next=/schools/${schoolId}/families/${billingAccountId}/portal-preview`);
+  const capabilities = await loadMySchoolCapabilities(schoolId);
+  if (!capabilities.has("school.billing.manage")) notFound();
+
+  const admin = createAdminClient();
+  const [{ data: school }, { data: account }, { data: links }, { data: people }] = await Promise.all([
+    admin.from("schools").select("id,name,timezone,phone,reply_to_email,currency").eq("id", schoolId).maybeSingle(),
+    admin.from("billing_accounts").select("id,name,status").eq("school_id", schoolId).eq("id", billingAccountId).maybeSingle(),
+    admin.from("billing_account_students").select("student_id").eq("school_id", schoolId).eq("billing_account_id", billingAccountId),
+    admin.from("people").select("id,first_name,last_name,preferred_name").eq("school_id", schoolId),
+  ]);
+  if (!school || !account) notFound();
+  const studentIds = (links ?? []).map((link) => link.student_id);
+  const peopleById = new Map((people ?? []).map((person) => [person.id, person]));
+  const rangeStart = new Date();
+  const rangeEnd = new Date(rangeStart);
+  rangeEnd.setUTCMonth(rangeEnd.getUTCMonth() + 3);
+
+  const [{ data: lessons }, { data: products }, { data: instruments }, { data: places }, { data: periods }, { data: mandate }, { data: calendarSubscription }] = await Promise.all([
+    studentIds.length ? admin.from("lesson_events").select("id,student_id,teacher_id,product_id,instrument_id,place_id,starts_at,ends_at,reschedule_allowed,status").eq("school_id", schoolId).in("student_id", studentIds).eq("status", "scheduled").gte("starts_at", rangeStart.toISOString()).lt("starts_at", rangeEnd.toISOString()).order("starts_at") : Promise.resolve({ data: [], error: null }),
+    admin.from("service_products").select("id,name").eq("school_id", schoolId),
+    admin.from("school_instruments").select("id,name").eq("school_id", schoolId),
+    admin.from("lesson_places").select("id,name,kind,details,status").eq("school_id", schoolId),
+    admin.from("billing_periods").select("id,label,period_start,period_end,amount_due_cents,currency,status").eq("school_id", schoolId).eq("billing_account_id", billingAccountId).in("status", ["approval_pending", "approved", "collecting", "paid", "payment_failed"]).order("period_start", { ascending: false }),
+    admin.from("billing_collection_mandates").select("id,status,monthly_cap_cents,advance_notice_days,accepted_at,payment_method_id").eq("school_id", schoolId).eq("billing_account_id", billingAccountId).eq("status", "active").maybeSingle(),
+    admin.from("payer_calendar_subscriptions").select("id").eq("school_id", schoolId).eq("billing_account_id", billingAccountId).is("revoked_at", null).maybeSingle(),
+  ]);
+  const periodIds = (periods ?? []).map((period) => period.id);
+  const [{ data: lineItems }, { data: approvals }, { data: paymentMethod }] = await Promise.all([
+    periodIds.length ? admin.from("billing_line_items").select("billing_period_id,description,amount_cents,service_date,created_at,id").eq("school_id", schoolId).in("billing_period_id", periodIds).order("service_date", { ascending: true, nullsFirst: false }) : Promise.resolve({ data: [], error: null }),
+    periodIds.length ? admin.from("billing_approval_requests").select("billing_period_id,approval_status,payment_status,request_version,created_at").eq("school_id", schoolId).eq("billing_account_id", billingAccountId).in("billing_period_id", periodIds).order("request_version", { ascending: false }).order("created_at", { ascending: false }) : Promise.resolve({ data: [], error: null }),
+    mandate?.payment_method_id ? admin.from("billing_payment_methods").select("display_label,last_four").eq("id", mandate.payment_method_id).maybeSingle() : Promise.resolve({ data: null, error: null }),
+  ]);
+  const productNames = new Map((products ?? []).map((item) => [item.id, item.name]));
+  const instrumentNames = new Map((instruments ?? []).map((item) => [item.id, item.name]));
+  const placeNames = new Map((places ?? []).map((item) => [item.id, lessonPlaceLabel(item)]));
+  const money = (cents: number | null, currency: string) => new Intl.NumberFormat("en-US", { style: "currency", currency }).format((cents ?? 0) / 100);
+
+  return <main className="mx-auto min-h-screen max-w-5xl px-5 py-10 sm:px-8 sm:py-16">
+    <aside className="mb-8 flex flex-col gap-3 rounded-card border border-brand/35 bg-brand/10 p-5 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-xs font-medium uppercase tracking-[0.14em] text-brand">Owner preview</p><p className="mt-1 text-sm text-muted">This is what {account.name} sees. Actions are disabled in preview mode.</p></div><Link href={`/schools/${schoolId}/families/${billingAccountId}`} className="rounded-control border border-line bg-surface px-4 py-2 text-sm">Return to family record</Link></aside>
+    <header><p className="text-sm text-brand">Family scheduling</p><h1 className="mt-3 font-display text-5xl">Upcoming lessons</h1><p className="mt-3 text-xs text-muted">Family account · {account.name}</p></header>
+    <p className="mt-6 max-w-2xl text-sm leading-6 text-muted">Scheduled lessons for the next three months. On phones, the same calendar becomes a compact agenda for easier reading.</p>
+    <section className="mt-section"><h2 className="font-display text-3xl">Statements</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-muted">Verify amounts and payment status here whenever an email seems unusual. Approval means you accepted the amount; it does not mean payment is complete.</p>
+      <div className="mt-6 grid gap-4">{periods?.length ? periods.map((period) => { const descriptor = billingPeriodDescriptor(period.status); const approval = (approvals ?? []).find((item) => item.billing_period_id === period.id); return <details key={period.id} className="ui-card p-5 sm:p-6"><summary className="grid cursor-pointer list-none gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-center"><span><strong className="font-medium">{period.label}</strong><span className="mt-1 block text-sm text-muted">{school.name} · {account.name}</span></span><span className="text-sm text-brand">{descriptor.label}</span><strong className="font-display text-2xl font-normal">{money(period.amount_due_cents, period.currency)}</strong></summary><div className="mt-5 rounded-control bg-surface p-4"><ul className="grid gap-3 text-sm">{(lineItems ?? []).filter((item) => item.billing_period_id === period.id).map((item) => <li key={item.id} className="flex justify-between gap-5"><span>{item.description}</span><span>{money(item.amount_cents, period.currency)}</span></li>)}</ul><div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted"><span>Approval: {approval?.approval_status?.replaceAll("_", " ") ?? "not recorded"}</span><span>Payment: {approval?.payment_status?.replaceAll("_", " ") ?? (period.status === "paid" ? "paid" : "not completed")}</span></div>{period.status === "approval_pending" ? <p className="mt-4 rounded-control border border-brand/30 bg-brand/10 p-4 text-sm text-muted">The family can approve this invoice or request a change here.</p> : null}</div></details>; }) : <div className="ui-card p-6"><p className="text-sm text-muted">No statements have been sent to this family yet.</p></div>}</div>
+    </section>
+    {mandate?.accepted_at ? <section className="mt-section"><h2 className="font-display text-3xl">Automatic payment</h2><p className="mt-2 text-sm text-muted">Review or change the permission you have given each school.</p><div className="mt-6"><AutomaticPaymentSettings readOnly schoolId={schoolId} schoolName={school.name} billingAccountId={billingAccountId} billingAccountName={account.name} currency={school.currency} paymentMethodLabel={paymentMethod?.display_label ?? null} paymentMethodLastFour={paymentMethod?.last_four ?? null} monthlyCapCents={mandate.monthly_cap_cents} advanceNoticeDays={mandate.advance_notice_days ?? 0} acceptedAt={mandate.accepted_at} /></div></section> : null}
+    <section className="mt-section"><header className="mb-6"><h2 className="font-display text-3xl">Lesson calendar</h2><p className="mt-2 text-xs text-muted">Times shown in {school.timezone}</p></header><div className="mb-8"><CalendarSubscription readOnly schoolId={schoolId} schoolName={school.name} active={Boolean(calendarSubscription)} /></div><div className="ui-card p-5 sm:p-7"><LessonCalendar readOnly id={`family-preview-${billingAccountId}`} lessons={(lessons ?? []).map((lesson) => ({ lessonId: lesson.id, studentName: peopleById.get(lesson.student_id) ? personDisplayName(peopleById.get(lesson.student_id)!) : "Student", teacherName: peopleById.get(lesson.teacher_id) ? personDisplayName(peopleById.get(lesson.teacher_id)!) : "Teacher", productName: productNames.get(lesson.product_id) ?? "Lesson", instrumentName: lesson.instrument_id ? instrumentNames.get(lesson.instrument_id) ?? null : null, placeName: placeNames.get(lesson.place_id) ?? "No place assigned", startsAt: lesson.starts_at, endsAt: lesson.ends_at, rescheduleAllowed: lesson.reschedule_allowed, pendingRequest: null }))} rangeStart={rangeStart} rangeEnd={rangeEnd} timeZone={school.timezone} schoolContact={{ name: school.name, phone: school.phone, email: school.reply_to_email }} /></div></section>
+  </main>;
+}

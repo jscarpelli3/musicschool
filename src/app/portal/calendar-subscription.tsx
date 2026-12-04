@@ -8,9 +8,10 @@ type CalendarSubscriptionProps = {
   schoolId: string;
   schoolName: string;
   active: boolean;
+  readOnly?: boolean;
 };
 
-export function CalendarSubscription({ schoolId, schoolName, active }: CalendarSubscriptionProps) {
+export function CalendarSubscription({ schoolId, schoolName, active, readOnly = false }: CalendarSubscriptionProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [feedUrl, setFeedUrl] = useState("");
@@ -55,7 +56,7 @@ export function CalendarSubscription({ schoolId, schoolName, active }: CalendarS
         <h3 className="text-sm text-ink">Lesson calendar</h3>
         <p className="mt-1 max-w-xl text-xs leading-5 text-muted">Subscribe once. {schoolName} lessons, cancellations, and time changes will update in your calendar automatically.</p>
       </div>
-      {!feedUrl ? <button type="button" disabled={pending} onClick={subscribe} className="shrink-0 rounded-control border border-brand px-5 py-3 text-sm text-brand transition hover:-translate-y-px hover:bg-brand hover:text-canvas disabled:opacity-50">{pending ? "Creating…" : active ? "Get a new private link" : "Subscribe to calendar"}</button> : null}
+      {!feedUrl ? <button type="button" disabled={pending || readOnly} onClick={subscribe} className="shrink-0 rounded-control border border-brand px-5 py-3 text-sm text-brand transition hover:-translate-y-px hover:bg-brand hover:text-canvas disabled:cursor-default disabled:opacity-50">{readOnly ? (active ? "Subscription active" : "Subscribe to calendar") : pending ? "Creating…" : active ? "Get a new private link" : "Subscribe to calendar"}</button> : null}
     </div>
     {feedUrl ? <div className="mt-5 border-l-2 border-brand pl-4">
       <p className="text-sm">Your private calendar is ready.</p>
@@ -66,7 +67,7 @@ export function CalendarSubscription({ schoolId, schoolName, active }: CalendarS
       </div>
       <p className="mt-4 text-xs leading-5 text-muted">For Google Calendar, copy the link and use Other calendars → From URL on a computer. For Outlook on the web, use Add calendar → Subscribe from web. Calendar providers control refresh timing, so a change may take several hours to appear.</p>
     </div> : active ? <p className="mt-4 text-xs leading-5 text-muted">A subscription is active. Creating a new private link disables the old one.</p> : null}
-    {active ? <button type="button" disabled={pending} onClick={revoke} className="text-action mt-4 text-xs text-muted hover:text-ink disabled:opacity-50">Remove calendar access</button> : null}
+    {active && !readOnly ? <button type="button" disabled={pending} onClick={revoke} className="text-action mt-4 text-xs text-muted hover:text-ink disabled:opacity-50">Remove calendar access</button> : null}
     {message ? <p role="status" className="mt-4 text-xs leading-5 text-muted">{message}</p> : null}
   </aside>;
 }
