@@ -6793,6 +6793,14 @@ export type Database = {
         }
         Returns: Json
       }
+      submit_client_lesson_change_without_policy: {
+        Args: {
+          p_lesson_event_id: string
+          p_request_type: string
+          p_requested_resolution: string
+        }
+        Returns: Json
+      }
       submit_assigned_teacher_cancellation: {
         Args: {
           p_lesson_event_id: string

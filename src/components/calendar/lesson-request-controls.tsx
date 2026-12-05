@@ -340,7 +340,7 @@ export function LessonRequestControls({
         <p className="mt-2 text-xs leading-5 text-muted">{accounting.detail}</p>
       </div>
       <div className="mt-5 border-l-2 border-brand pl-5">
-        <p className="text-sm font-medium">
+        {preview.policy_available ? <><p className="text-sm font-medium">
           {preview.within_policy_window
             ? "This lesson is within the cancellation window."
             : "This lesson is outside the cancellation window."}
@@ -355,7 +355,7 @@ export function LessonRequestControls({
             The policy normally keeps the original charge and does not provide a
             replacement lesson.
           </p>
-        ) : null}
+        ) : null}</> : <><p className="text-sm font-medium">The school has not published a cancellation policy.</p><p className="mt-3 text-sm leading-6 text-muted">You can still ask for a change. The lesson and any billing stay as they are until the school reviews your request.</p></>}
       </div>
       <div className="mt-6 grid gap-3">
         <button
@@ -381,7 +381,7 @@ export function LessonRequestControls({
       </div>
       <div className="mt-5 rounded-control bg-surface-raised p-4">
         <p className="text-sm leading-6">
-          The policy shown above will be applied to your request.
+          {preview.policy_available ? "The policy shown above will be applied to your request." : "The school will review this request directly."}
         </p>
         <p className="mt-1 text-xs leading-5 text-muted">
           If you’d like to discuss another option, the school is happy to help.
@@ -429,9 +429,7 @@ export function LessonRequestControls({
             </div>
             <p className="mt-6 text-sm leading-6">{choice.summary}</p>
             <p className="mt-3 text-sm leading-6 text-muted">
-              Your submission time is recorded so the correct policy window is
-              preserved. The school can still help with an individual exception
-              when needed.
+              {preview.policy_available ? "Your submission time is recorded so the correct policy window is preserved. The school can still help with an individual exception when needed." : "Your submission time is recorded. Nothing changes until the school responds."}
             </p>
             <div className="mt-7">
               <HoldToConfirm
