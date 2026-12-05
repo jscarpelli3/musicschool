@@ -126,9 +126,7 @@ export function PortalRescheduleSlots({
       ) : null}
       {selected && previewSlots ? <p className="mt-5 rounded-control bg-surface-raised p-4 text-sm text-muted">In the family portal, holding the confirmation button here reschedules the lesson to this time.</p> : null}
       {message ? (
-        <p role="status" className="mt-4 text-sm text-danger">
-          {message}
-        </p>
+        <div role="status" className="mt-4 border-l-2 border-danger pl-4"><p className="text-sm leading-6 text-danger">{message}</p><a href="#family-lesson-change-request" className="mt-2 inline-block text-sm font-medium text-brand underline underline-offset-4">Send a request to the school</a></div>
       ) : null}
     </section>
   );

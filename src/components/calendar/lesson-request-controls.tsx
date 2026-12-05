@@ -328,7 +328,7 @@ export function LessonRequestControls({
     summary: `${schoolContact.name} will be notified that you would like to cancel this lesson and will reach out if anything needs to be confirmed.`,
   };
   return (
-    <section className="mt-8 border-t border-line pt-6">
+    <section id="family-lesson-change-request" className="mt-8 scroll-mt-6 border-t border-line pt-6">
       <h3 className="font-display text-2xl">Request something else</h3>
       <div className="mt-5">
         <span

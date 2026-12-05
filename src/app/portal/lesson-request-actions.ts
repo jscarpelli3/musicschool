@@ -319,13 +319,26 @@ export async function reschedulePortalLessonToOpenSlot(
       p_starts_at: startsAt,
     },
   );
-  if (error)
+  if (error) {
+    console.error("Portal lesson reschedule failed", {
+      code: error.code,
+      message: error.message,
+      details: error.details,
+      lessonId,
+      teacherId,
+      startsAt,
+    });
     return {
       ok: false as const,
       message: error.message.includes("slot_no_longer_available")
-        ? "That time was just taken. Choose another available time."
-        : "The lesson could not be rescheduled. Nothing changed.",
+        ? "That time is no longer available. Nothing changed. Choose another opening, or send a request to the school below."
+        : error.message.includes("lesson_reschedule_blocked")
+          ? "This lesson is not currently eligible for an online reschedule. Nothing changed. Send a request to the school below and they will get back to you."
+          : error.message.includes("lesson_not_available") || error.code === "42501"
+            ? "This lesson can’t be changed online right now. Nothing changed. Send a request to the school below and they will get back to you."
+            : "We couldn’t move the lesson online. Nothing changed. Send a request to the school below and they will get back to you.",
     };
+  }
   revalidatePath("/portal");
   return { ok: true as const, message: "Lesson rescheduled." };
 }
