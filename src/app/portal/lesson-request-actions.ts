@@ -144,6 +144,7 @@ export async function submitLessonRequest(
   lessonId: string,
   requestType: LessonRequestType,
   resolution: LessonRequestedResolution,
+  note = "",
 ) {
   if (!UUID.test(lessonId))
     return {
@@ -158,6 +159,9 @@ export async function submitLessonRequest(
       ok: false as const,
       message: "That request could not be verified.",
     };
+  const cleanNote = note.trim();
+  if (cleanNote.length > 1000)
+    return { ok: false as const, message: "Keep the note under 1,000 characters." };
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
   const profileId = auth?.claims?.sub;
@@ -184,11 +188,12 @@ export async function submitLessonRequest(
     };
   }
   const { data, error } = await supabase.rpc(
-    "submit_client_lesson_change_action",
+    "submit_client_lesson_change_request_with_note",
     {
       p_lesson_event_id: lessonId,
       p_request_type: requestType,
       p_requested_resolution: resolution,
+      p_request_note: cleanNote,
     },
   );
   const result = data ? object(data) : null;

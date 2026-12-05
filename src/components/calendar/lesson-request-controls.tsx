@@ -124,6 +124,7 @@ export function LessonRequestControls({
       reschedule: Preview;
     } | null>(null),
     [choice, setChoice] = useState<Choice | null>(null),
+    [note, setNote] = useState(""),
     [receipt, setReceipt] = useState<{
       at: string;
       automatic: boolean;
@@ -206,6 +207,7 @@ export function LessonRequestControls({
         lessonId,
         submittedChoice.kind,
         submittedChoice.resolution,
+        note,
       );
       if (!result.ok) return result;
       const automatic = result.result === "automatically_approved";
@@ -221,6 +223,7 @@ export function LessonRequestControls({
         requestedAt: result.requestedAt,
       });
       setChoice(null);
+      setNote("");
       router.refresh();
       return {
         ok: true,
@@ -311,22 +314,18 @@ export function LessonRequestControls({
   const preview = previews.cancellation,
     accounting =
       accountingPresentation[preview.accounting_state] ??
-      accountingPresentation.unaccounted,
-    approval = preview.approval_mode;
+      accountingPresentation.unaccounted;
   const rescheduleChoice: Choice = {
     kind: "reschedule",
     resolution: "reschedule",
     title: "Request another time",
-    summary:
-      approval === "automatic" && previews.reschedule.within_policy_window
-        ? "The policy shown will be applied, and the school can help arrange a time beyond the openings listed above."
-        : "The school will handle this request using the policy shown.",
+    summary: `${schoolContact.name} will be notified that you would like another lesson time and will reach out to arrange it with you.`,
   };
   const cancelChoice: Choice = {
     kind: "cancellation",
     resolution: "cancel",
     title: "Cancel this lesson",
-    summary: "The school will handle this request using the policy shown.",
+    summary: `${schoolContact.name} will be notified that you would like to cancel this lesson and will reach out if anything needs to be confirmed.`,
   };
   return (
     <section className="mt-8 border-t border-line pt-6">
@@ -428,13 +427,12 @@ export function LessonRequestControls({
               </button>
             </div>
             <p className="mt-6 text-sm leading-6">{choice.summary}</p>
-            <p className="mt-3 text-sm leading-6 text-muted">
-              {preview.policy_available ? "Your submission time is recorded so the correct policy window is preserved. The school can still help with an individual exception when needed." : "Your submission time is recorded. Nothing changes until the school responds."}
-            </p>
+            {preview.policy_available ? <p className="mt-3 text-sm leading-6 text-muted">{preview.policy_guidance}</p> : <p className="mt-3 text-sm leading-6 text-muted">No published cancellation policy applies. Nothing changes until the school responds.</p>}
+            <label className="mt-6 block"><span className="text-sm font-medium">Add a note <span className="font-normal text-muted">(optional)</span></span><textarea value={note} onChange={(event) => setNote(event.target.value)} maxLength={1000} rows={4} placeholder={choice.kind === "reschedule" ? "Share days, times, or anything else that would help…" : "Tell the school anything they should know…"} className="mt-2 w-full rounded-control border border-line bg-surface px-3 py-3 text-sm outline-none transition focus:border-brand" /><span className="mt-1 block text-right text-xs text-muted">{note.length}/1000</span></label>
             <div className="mt-7">
               <HoldToConfirm
                 action={submit}
-                idleLabel={`Hold to ${choice.kind === "reschedule" && approval === "automatic" && previews.reschedule.within_policy_window ? "confirm" : "send request"}`}
+                idleLabel="Hold to send request"
                 holdingLabel="Keep holding…"
                 submittingLabel="Recording and notifying the school…"
                 successLabel="Recorded"
