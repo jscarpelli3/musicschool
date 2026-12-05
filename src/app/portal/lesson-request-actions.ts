@@ -132,28 +132,6 @@ export async function previewLessonRequest(
     { p_lesson_event_id: lessonId, p_request_type: requestType },
   );
   const preview = data ? parsePreview(data) : null;
-  if (error?.message.includes("published_cancellation_policy_required")) {
-    return {
-      ok: true as const,
-      preview: {
-        lesson_id: lessonId,
-        request_type: requestType,
-        lesson_starts_at: new Date().toISOString(),
-        cutoff_hours: 0,
-        within_policy_window: false,
-        policy_disposition: "owner_review",
-        policy_guidance: "No published cancellation policy applies. The school will review your request directly.",
-        accounting_state: "unaccounted",
-        late_lesson_resolution: null,
-        late_reschedule_fee_cents: 0,
-        replacement_window_days: null,
-        must_keep_assigned_teacher: false,
-        approval_mode: "owner_review",
-        refund_portal_mode: "contact_school",
-        policy_available: false,
-      } satisfies Preview,
-    };
-  }
   return error || !preview
     ? {
         ok: false as const,
@@ -205,7 +183,7 @@ export async function submitLessonRequest(
           : "This request could not be validated. Reload and try again.",
     };
   }
-  let { data, error } = await supabase.rpc(
+  const { data, error } = await supabase.rpc(
     "submit_client_lesson_change_action",
     {
       p_lesson_event_id: lessonId,
@@ -213,16 +191,6 @@ export async function submitLessonRequest(
       p_requested_resolution: resolution,
     },
   );
-  if (error?.message.includes("published_cancellation_policy_required")) {
-    ({ data, error } = await supabase.rpc(
-      "submit_client_lesson_change_without_policy",
-      {
-        p_lesson_event_id: lessonId,
-        p_request_type: requestType,
-        p_requested_resolution: resolution,
-      },
-    ));
-  }
   const result = data ? object(data) : null;
   if (
     error?.code === "23505" ||
