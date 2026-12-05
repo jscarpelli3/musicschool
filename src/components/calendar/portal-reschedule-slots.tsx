@@ -18,10 +18,12 @@ export function PortalRescheduleSlots({
   lessonId,
   timeZone,
   disabled,
+  previewSlots,
 }: {
   lessonId: string;
   timeZone: string;
   disabled: boolean;
+  previewSlots?: Slot[];
 }) {
   const [open, setOpen] = useState(false);
   const [loading, startTransition] = useTransition();
@@ -43,6 +45,10 @@ export function PortalRescheduleSlots({
   function showSlots() {
     setOpen(true);
     setMessage("");
+    if (previewSlots) {
+      setSlots(previewSlots);
+      return;
+    }
     startTransition(async () => {
       const result = await loadPortalRescheduleSlots(lessonId);
       setSlots(result.slots);
@@ -102,7 +108,7 @@ export function PortalRescheduleSlots({
           below and tell the school what would work better.
         </p>
       ) : null}
-      {selected ? (
+      {selected && !previewSlots ? (
         <div className="mt-5">
           <HoldToConfirm
             action={() =>
@@ -118,6 +124,7 @@ export function PortalRescheduleSlots({
           />
         </div>
       ) : null}
+      {selected && previewSlots ? <p className="mt-5 rounded-control bg-surface-raised p-4 text-sm text-muted">In the family portal, holding the confirmation button here reschedules the lesson to this time.</p> : null}
       {message ? (
         <p role="status" className="mt-4 text-sm text-danger">
           {message}

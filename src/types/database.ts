@@ -6813,6 +6813,15 @@ export type Database = {
         Args: { p_school_id: string }
         Returns: string[]
       }
+      get_owner_portal_reschedule_slots: {
+        Args: { p_lesson_event_id: string; p_school_id: string }
+        Returns: {
+          ends_at: string
+          starts_at: string
+          teacher_id: string
+          teacher_name: string
+        }[]
+      }
       has_school_capability: {
         Args: { p_capability: string; p_school_id: string }
         Returns: boolean
