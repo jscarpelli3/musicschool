@@ -332,10 +332,12 @@ export async function reschedulePortalLessonToOpenSlot(
       ok: false as const,
       message: error.message.includes("slot_no_longer_available")
         ? "That time is no longer available. Nothing changed. Choose another opening, or send a request to the school below."
-        : error.message.includes("lesson_reschedule_blocked")
-          ? "This lesson is not currently eligible for an online reschedule. Nothing changed. Send a request to the school below and they will get back to you."
-          : error.message.includes("lesson_not_available") || error.code === "42501"
-            ? "This lesson can’t be changed online right now. Nothing changed. Send a request to the school below and they will get back to you."
+        : error.message.includes("lesson_reschedule_blocked:")
+          ? `The school requires help with this change: ${error.message.split("lesson_reschedule_blocked:")[1]?.trim() || "Contact the school to change this lesson."} Nothing changed. You can send a request below.`
+          : error.message.includes("lesson_status_changed")
+            ? "This lesson’s status changed after the openings were loaded, so it was not moved. Refresh the portal, or send a request to the school below."
+          : error.message.includes("portal_access_denied") || error.code === "42501"
+            ? "We couldn’t verify your access to this lesson. Nothing changed. Refresh the portal and sign in again, or contact the school below."
             : "We couldn’t move the lesson online. Nothing changed. Send a request to the school below and they will get back to you.",
     };
   }
