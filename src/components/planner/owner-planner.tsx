@@ -1294,7 +1294,7 @@ function LessonSheet({
           onChange={onPermissionChange}
         />
 
-        {canMarkReschedule && lesson.status === "scheduled" && new Date(lesson.ends_at).getTime() <= currentTimeMs ? <section className="rounded-card bg-surface-raised p-5"><LessonOutcomeForm action={(outcome, notes) => recordTeacherLessonOutcome(schoolId, lesson.id, outcome, notes)} /></section> : null}
+        {canMarkReschedule && lesson.status === "scheduled" && new Date(lesson.ends_at).getTime() <= currentTimeMs ? <section className="rounded-card bg-surface-raised p-5"><LessonOutcomeForm action={(outcome, staffNotes, familyNotes) => recordTeacherLessonOutcome(schoolId, lesson.id, outcome, staffNotes, familyNotes)} /></section> : null}
 
         {canReschedule && lesson.status === "scheduled" ? (
           <section className="rounded-card bg-surface-raised p-5">

@@ -14,6 +14,7 @@ export type LessonCalendarItem = {
   productName: string;
   instrumentName: string | null;
   placeName: string;
+  familyNote: string | null;
   startsAt: string;
   endsAt: string;
   rescheduleAllowed: boolean;
@@ -204,6 +205,7 @@ export function LessonCalendar({
               <dt className="text-xs text-muted">Place</dt>
               <dd className="mt-2 text-sm">{selectedLesson.placeName}</dd>
             </div>
+            {selectedLesson.familyNote ? <div className="py-5"><dt className="text-xs text-brand">Note from your teacher</dt><dd className="mt-2 whitespace-pre-wrap text-sm leading-6">{selectedLesson.familyNote}</dd></div> : null}
           </dl>
           {!selectedLesson.pendingRequest && !submittedRequests[selectedLesson.lessonId] ? (
             <section className="mt-8 border-t border-line pt-6">

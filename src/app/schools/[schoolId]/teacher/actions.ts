@@ -98,18 +98,22 @@ export async function recordTeacherLessonOutcome(
   lessonId: string,
   outcome: string,
   staffNotes: string,
+  familyNotes: string,
 ) {
   if (!/^[0-9a-f-]{36}$/i.test(schoolId) || !/^[0-9a-f-]{36}$/i.test(lessonId) || !outcomes.has(outcome)) {
     return { ok: false, message: "Choose a valid lesson result." };
   }
   const notes = staffNotes.trim();
+  const sharedNotes = familyNotes.trim();
   if (notes.length > 2000) return { ok: false, message: "Keep staff notes under 2,000 characters." };
+  if (sharedNotes.length > 2000) return { ok: false, message: "Keep the family note under 2,000 characters." };
 
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
   if (!auth?.claims?.sub) return { ok: false, message: "Sign in again before recording this lesson." };
 
-  const { error } = await supabase.rpc("record_lesson_outcome", {
+  const { error } = await supabase.rpc("record_lesson_outcome_with_notes", {
+    p_family_notes: sharedNotes || undefined,
     p_school_id: schoolId,
     p_lesson_event_id: lessonId,
     p_outcome: outcome,

@@ -8,10 +8,11 @@ type Result = { ok: boolean; message: string };
 export function LessonOutcomeForm({
   action,
 }: {
-  action: (outcome: string, notes: string) => Promise<Result>;
+  action: (outcome: string, staffNotes: string, familyNotes: string) => Promise<Result>;
 }) {
   const [outcome, setOutcome] = useState("completed");
-  const [notes, setNotes] = useState("");
+  const [staffNotes, setStaffNotes] = useState("");
+  const [familyNotes, setFamilyNotes] = useState("");
   const labels: Record<string, string> = {
     completed: "taught as planned",
     no_show: "student did not attend",
@@ -30,11 +31,16 @@ export function LessonOutcomeForm({
       </div>
       <label className="mt-5 block">
         <span className="text-xs text-muted">Private staff notes (optional)</span>
-        <textarea value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={2000} rows={3} className="mt-2 w-full resize-y border border-line bg-surface px-4 py-3 text-sm outline-none focus:border-brand" />
+        <textarea value={staffNotes} onChange={(event) => setStaffNotes(event.target.value)} maxLength={2000} rows={3} className="mt-2 w-full resize-y border border-line bg-surface px-4 py-3 text-sm outline-none focus:border-brand" />
+      </label>
+      <label className="mt-5 block">
+        <span className="text-xs text-muted">Note shared with the family (optional)</span>
+        <textarea value={familyNotes} onChange={(event) => setFamilyNotes(event.target.value)} maxLength={2000} rows={3} placeholder="Practice focus, progress, or a reminder the family should see…" className="mt-2 w-full resize-y border border-line bg-surface px-4 py-3 text-sm outline-none focus:border-brand" />
+        <span className="mt-1 block text-xs leading-5 text-muted">This appears in the family portal for this lesson. Do not include private staff context.</span>
       </label>
       <div className="mt-5">
         <HoldToConfirm
-          action={() => action(outcome, notes)}
+          action={() => action(outcome, staffNotes, familyNotes)}
           idleLabel={`Hold to record: ${labels[outcome]}`}
           successLabel="Lesson logged"
           refreshOnSuccess

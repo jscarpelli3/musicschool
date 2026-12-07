@@ -2124,6 +2124,7 @@ export type Database = {
           created_by: string
           ends_at: string
           exception_reason: string | null
+          family_notes: string | null
           id: string
           instrument_id: string | null
           is_series_exception: boolean
@@ -2156,6 +2157,7 @@ export type Database = {
           created_by: string
           ends_at: string
           exception_reason?: string | null
+          family_notes?: string | null
           id?: string
           instrument_id?: string | null
           is_series_exception?: boolean
@@ -2188,6 +2190,7 @@ export type Database = {
           created_by?: string
           ends_at?: string
           exception_reason?: string | null
+          family_notes?: string | null
           id?: string
           instrument_id?: string | null
           is_series_exception?: boolean
@@ -6184,6 +6187,13 @@ export type Database = {
           teacher_name: string
         }[]
       }
+      get_client_portal_lesson_notes: {
+        Args: never
+        Returns: {
+          family_notes: string
+          lesson_id: string
+        }[]
+      }
       get_client_portal_reschedule_slots: {
         Args: { p_lesson_event_id: string }
         Returns: {
@@ -6444,6 +6454,16 @@ export type Database = {
       }
       record_lesson_outcome: {
         Args: {
+          p_lesson_event_id: string
+          p_outcome: string
+          p_school_id: string
+          p_staff_notes?: string
+        }
+        Returns: undefined
+      }
+      record_lesson_outcome_with_notes: {
+        Args: {
+          p_family_notes?: string
           p_lesson_event_id: string
           p_outcome: string
           p_school_id: string
