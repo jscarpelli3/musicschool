@@ -7,6 +7,8 @@ import { billingPeriodDescriptor } from "@/lib/domain/state-descriptors";
 import type { Json } from "@/types/database";
 import { InvoiceDecisionControls } from "./invoice-decision-controls";
 import { AuthPhotoShell } from "@/components/auth/auth-photo-shell";
+import { SchoolPortalHero } from "@/components/portal/school-portal-hero";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +47,23 @@ export default async function ClientPortalPage() {
   if (statementError) throw new Error(`Portal statements could not load: ${statementError.message}`);
   if (familyInformationError) throw new Error(`Family information could not load: ${familyInformationError.message}`);
   if (lessonNotesError) throw new Error(`Shared lesson notes could not load: ${lessonNotesError.message}`);
+  const authorizedSchoolIds = Array.from(new Set([
+    ...(familyInformation ?? []).map((row) => row.school_id),
+    ...(lessons ?? []).map((row) => row.school_id),
+    ...(statements ?? []).map((row) => row.school_id),
+  ]));
+  const admin = createAdminClient();
+  const { data: schoolBrandRows, error: schoolBrandError } = authorizedSchoolIds.length
+    ? await admin.from("schools").select("id,name,logo_path,theme_key,font_key").in("id", authorizedSchoolIds)
+    : { data: [], error: null };
+  if (schoolBrandError) throw new Error(`School branding could not load: ${schoolBrandError.message}`);
+  const schoolBrands = await Promise.all((schoolBrandRows ?? []).map(async (school) => {
+    const { data: logo } = school.logo_path
+      ? await admin.storage.from("school-logos").createSignedUrl(school.logo_path, 3600)
+      : { data: null };
+    return { ...school, logoUrl: logo?.signedUrl ?? null };
+  }));
+  const primaryBrand = schoolBrands[0] ?? { name: "Your school", theme_key: "tidepool", font_key: "contemporary", logoUrl: null };
   const rangeStart = new Date();
   const rangeEnd = new Date(rangeStart);
   rangeEnd.setUTCMonth(rangeEnd.getUTCMonth() + 3);
@@ -86,8 +105,9 @@ export default async function ClientPortalPage() {
     ? singleFamilyName ? `${singleFamilyName} Family` : "Family"
     : "Your families";
 
-  return <main className="mx-auto min-h-screen max-w-5xl px-5 py-10 sm:px-8 sm:py-16">
-    <header className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end"><div><p className="text-sm text-brand">Family portal</p><h1 className="mt-3 font-display text-5xl">{familyHeading}</h1><p className="mt-3 text-xs text-muted">Signed in as {email}</p><p className="mt-1 text-xs leading-5 text-muted">Need to change this email? Contact your school. They manage the email connected to your family account.</p></div><PortalSignOut /></header>
+  return <div data-school-theme={primaryBrand.theme_key} data-school-font={primaryBrand.font_key} className="min-h-screen bg-canvas text-ink"><main className="mx-auto min-h-screen max-w-5xl px-5 py-10 sm:px-8 sm:py-16">
+    <SchoolPortalHero schoolName={primaryBrand.name} logoUrl={primaryBrand.logoUrl} action={<PortalSignOut />} />
+    <header className="mt-9"><p className="text-sm text-brand">Family account</p><h2 className="mt-2 font-display text-4xl sm:text-5xl">{familyHeading}</h2><p className="mt-3 text-xs text-muted">Signed in as {email}</p><p className="mt-1 text-xs leading-5 text-muted">Need to change this email? Contact your school. They manage the email connected to your family account.</p></header>
     <div className="mt-8 grid gap-5">{familyEntries.map(([key, account]) => <article key={key} className="border-y border-line py-5 sm:py-6">
         {familyEntries.length > 1 ? <header><h2 className="font-display text-2xl">{account.accountName}</h2><p className="mt-1 text-xs text-muted">{account.schoolName}</p></header> : <p className="text-xs text-muted">Information on file with {account.schoolName}</p>}
         <div className={`${familyEntries.length > 1 ? "mt-5 " : "mt-3 "}grid gap-5 sm:grid-cols-2`}>
@@ -143,5 +163,5 @@ export default async function ClientPortalPage() {
           schoolContact={{ name: school.name, phone: school.phone, email: school.email }}
         /></div>
     </section>) : <section><h2 className="font-display text-3xl">No upcoming lessons</h2><div className="ui-card mt-6 p-6 sm:p-8"><p className="text-sm leading-6 text-muted">No scheduled lessons were found for this family during the next three months.</p></div></section>}</div>
-  </main>;
+  </main></div>;
 }
