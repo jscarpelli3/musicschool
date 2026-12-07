@@ -106,7 +106,7 @@ export default async function ClientPortalPage() {
     : "Your families";
 
   return <div data-school-theme={primaryBrand.theme_key} data-school-font={primaryBrand.font_key} className="min-h-screen bg-canvas text-ink"><main className="mx-auto min-h-screen max-w-5xl px-5 py-10 sm:px-8 sm:py-16">
-    <SchoolPortalHero schoolName={primaryBrand.name} logoUrl={primaryBrand.logoUrl} action={<PortalSignOut />} />
+    <SchoolPortalHero schoolName={primaryBrand.name} logoUrl={primaryBrand.logoUrl} action={<PortalSignOut onBrand />} />
     <header className="mt-9"><p className="text-sm text-brand">Family account</p><h2 className="mt-2 font-display text-4xl sm:text-5xl">{familyHeading}</h2><p className="mt-3 text-xs text-muted">Signed in as {email}</p><p className="mt-1 text-xs leading-5 text-muted">Need to change this email? Contact your school. They manage the email connected to your family account.</p></header>
     <div className="mt-8 grid gap-5">{familyEntries.map(([key, account]) => <article key={key} className="border-y border-line py-5 sm:py-6">
         {familyEntries.length > 1 ? <header><h2 className="font-display text-2xl">{account.accountName}</h2><p className="mt-1 text-xs text-muted">{account.schoolName}</p></header> : <p className="text-xs text-muted">Information on file with {account.schoolName}</p>}
