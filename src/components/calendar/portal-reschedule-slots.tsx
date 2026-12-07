@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { HoldToConfirm } from "@/components/ui/hold-to-confirm";
 import {
   loadPortalRescheduleSlots,
@@ -19,13 +19,14 @@ export function PortalRescheduleSlots({
   timeZone,
   disabled,
   previewSlots,
+  onRequestDifferentTime,
 }: {
   lessonId: string;
   timeZone: string;
   disabled: boolean;
   previewSlots?: Slot[];
+  onRequestDifferentTime?: () => void;
 }) {
-  const [open, setOpen] = useState(false);
   const [loading, startTransition] = useTransition();
   const [slots, setSlots] = useState<Slot[]>([]);
   const [selected, setSelected] = useState<Slot | null>(null);
@@ -42,44 +43,36 @@ export function PortalRescheduleSlots({
     minute: "2-digit",
   });
 
-  function showSlots() {
-    setOpen(true);
-    setMessage("");
-    if (previewSlots) {
-      setSlots(previewSlots);
-      return;
-    }
+  useEffect(() => {
+    if (previewSlots || disabled) return;
     startTransition(async () => {
       const result = await loadPortalRescheduleSlots(lessonId);
       setSlots(result.slots);
-      if (!result.ok) setMessage(result.message);
+      setMessage(result.ok ? "" : result.message);
     });
-  }
+  }, [disabled, lessonId, previewSlots]);
 
-  if (disabled) return null;
+  const visibleSlots = previewSlots ?? slots;
   return (
-    <section className="mt-8 border-t border-line pt-6">
-      <h3 className="font-display text-2xl">Choose another available time</h3>
+    <section className="mt-6 rounded-control bg-surface p-5 sm:p-6">
+      <h3 className="font-display text-2xl">Reschedule this lesson</h3>
       <p className="mt-2 text-sm leading-6 text-muted">
-        See open times across the school’s teachers. Only times inside their
-        teaching hours appear.
+        Choose an open time below. Times are taken from the teachers’ saved
+        availability.
       </p>
-      {!open ? (
-        <button
-          type="button"
-          onClick={showSlots}
-          className="mt-5 rounded-control bg-brand px-4 py-3 text-sm font-medium text-canvas"
-        >
-          Find available times
-        </button>
+      {disabled ? (
+        <p className="mt-5 text-sm leading-6 text-muted">
+          This lesson cannot be moved directly online, but you can ask the
+          school for another time.
+        </p>
       ) : null}
       {loading ? (
         <p className="mt-5 text-sm text-muted">Checking teacher schedules…</p>
       ) : null}
-      {open && !loading && slots.length ? (
+      {!disabled && !loading && visibleSlots.length ? (
         <div className="mt-5 grid max-h-72 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
-          {slots.map((slot) => {
-            const active =
+          {visibleSlots.map((slot) => {
+            const activeSlot =
               selected?.teacher_id === slot.teacher_id &&
               selected.starts_at === slot.starts_at;
             return (
@@ -87,7 +80,7 @@ export function PortalRescheduleSlots({
                 key={`${slot.teacher_id}-${slot.starts_at}`}
                 type="button"
                 onClick={() => setSelected(slot)}
-                className={`rounded-control border p-3 text-left text-sm ${active ? "border-brand bg-brand/10" : "border-line hover:border-brand"}`}
+                className={`rounded-control border p-3 text-left text-sm ${activeSlot ? "border-brand bg-brand/10" : "border-line hover:border-brand"}`}
               >
                 <span className="block font-medium">
                   {date.format(new Date(slot.starts_at))} ·{" "}
@@ -102,10 +95,9 @@ export function PortalRescheduleSlots({
           })}
         </div>
       ) : null}
-      {open && !loading && !slots.length ? (
+      {!disabled && !loading && !visibleSlots.length ? (
         <p className="mt-5 rounded-control bg-surface-raised p-4 text-sm leading-6 text-muted">
-          No open teacher times are currently listed. Use the request option
-          below and tell the school what would work better.
+          No open teacher times are currently listed.
         </p>
       ) : null}
       {selected && !previewSlots ? (
@@ -124,9 +116,27 @@ export function PortalRescheduleSlots({
           />
         </div>
       ) : null}
-      {selected && previewSlots ? <p className="mt-5 rounded-control bg-surface-raised p-4 text-sm text-muted">In the family portal, holding the confirmation button here reschedules the lesson to this time.</p> : null}
+      {selected && previewSlots ? (
+        <p className="mt-5 rounded-control bg-surface-raised p-4 text-sm text-muted">
+          In the family portal, holding the confirmation button here
+          reschedules the lesson to this time.
+        </p>
+      ) : null}
       {message ? (
-        <div role="status" className="mt-4 border-l-2 border-danger pl-4"><p className="text-sm leading-6 text-danger">{message}</p><a href="#family-lesson-change-request" className="mt-2 inline-block text-sm font-medium text-brand underline underline-offset-4">Send a request to the school</a></div>
+        <div role="status" className="mt-4 border-l-2 border-danger pl-4">
+          <p className="text-sm leading-6 text-danger">{message}</p>
+        </div>
+      ) : null}
+      {onRequestDifferentTime ? (
+        <button
+          type="button"
+          onClick={onRequestDifferentTime}
+          className="mt-5 text-sm font-medium text-brand underline underline-offset-4"
+        >
+          {visibleSlots.length
+            ? "None of these work — request a different time"
+            : "Request a different time"}
+        </button>
       ) : null}
     </section>
   );

@@ -47,6 +47,9 @@ export function LessonCalendar({
 }: LessonCalendarProps) {
   const [selectedLesson, setSelectedLesson] =
     useState<LessonCalendarItem | null>(null);
+  const [activeAction, setActiveAction] = useState<
+    "reschedule" | "reschedule-request" | "cancellation" | null
+  >(null);
   const [submittedRequests, setSubmittedRequests] = useState<
     Record<string, NonNullable<LessonCalendarItem["pendingRequest"]>>
   >({});
@@ -68,10 +71,12 @@ export function LessonCalendar({
     window.dispatchEvent(new Event("common-time:open-lesson-drawer"));
     openerRef.current = opener;
     setSelectedLesson(lesson);
+    setActiveAction(null);
   }
 
   function closeLesson() {
     setSelectedLesson(null);
+    setActiveAction(null);
     requestAnimationFrame(() => openerRef.current?.focus());
   }
 
@@ -172,7 +177,28 @@ export function LessonCalendar({
               <dd className="mt-2 text-sm">{selectedLesson.placeName}</dd>
             </div>
           </dl>
-          <PortalRescheduleSlots
+          {!selectedLesson.pendingRequest && !submittedRequests[selectedLesson.lessonId] ? (
+            <section className="mt-8 border-t border-line pt-6">
+              <h3 className="font-display text-2xl">Change this lesson</h3>
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => setActiveAction(activeAction === "reschedule" ? null : "reschedule")}
+                  className={`rounded-control border px-4 py-3 text-left text-sm font-medium transition ${activeAction === "reschedule" ? "border-brand bg-brand/10" : "border-line hover:border-brand"}`}
+                >
+                  Reschedule this lesson
+                </button>
+                {!readOnly ? <button
+                  type="button"
+                  onClick={() => setActiveAction("cancellation")}
+                  className="rounded-control border border-line px-4 py-3 text-left text-sm font-medium transition hover:border-brand"
+                >
+                  Cancel this lesson
+                </button> : null}
+              </div>
+            </section>
+          ) : null}
+          {activeAction === "reschedule" ? <PortalRescheduleSlots
             lessonId={selectedLesson.lessonId}
             timeZone={timeZone}
             disabled={
@@ -183,7 +209,8 @@ export function LessonCalendar({
               )
             }
             previewSlots={readOnly ? (previewSlotsByLesson?.[selectedLesson.lessonId] ?? []) : undefined}
-          />
+            onRequestDifferentTime={!readOnly ? () => setActiveAction("reschedule-request") : undefined}
+          /> : null}
           {!readOnly ? <LessonRequestControls
             lessonId={selectedLesson.lessonId}
             timeZone={timeZone}
@@ -192,6 +219,8 @@ export function LessonCalendar({
               submittedRequests[selectedLesson.lessonId] ??
               selectedLesson.pendingRequest
             }
+            requestedAction={activeAction === "reschedule-request" ? "reschedule" : activeAction === "cancellation" ? "cancellation" : null}
+            onActionDismissed={() => setActiveAction(null)}
             onRequestSubmitted={(request) =>
               setSubmittedRequests((current) => ({
                 ...current,
