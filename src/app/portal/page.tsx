@@ -33,14 +33,16 @@ export default async function ClientPortalPage() {
     <section className="ui-card mt-10 p-6 sm:p-8"><p className="text-sm leading-6">{accessState === "ambiguous" ? "More than one family account uses this email. Please contact the school for help." : <>The family portal for <strong>{email}</strong> has not been set up yet.</>}</p><p className="mt-3 text-sm leading-6 text-muted">Check that you used the email address your school has on file, or contact the school for help.</p></section>
   </main>;
 
-  const [{ data: lessons, error }, { data: collectionAccounts, error: collectionError }, { data: statements, error: statementError }] = await Promise.all([
+  const [{ data: lessons, error }, { data: collectionAccounts, error: collectionError }, { data: statements, error: statementError }, { data: familyInformation, error: familyInformationError }] = await Promise.all([
     supabase.rpc("get_client_portal_lessons"),
     supabase.rpc("get_client_portal_collection_accounts"),
     supabase.rpc("get_client_portal_statements"),
+    supabase.rpc("get_client_portal_family_information"),
   ]);
   if (error) throw new Error(`Portal schedule could not load: ${error.message}`);
   if (collectionError) throw new Error(`Portal payment settings could not load: ${collectionError.message}`);
   if (statementError) throw new Error(`Portal statements could not load: ${statementError.message}`);
+  if (familyInformationError) throw new Error(`Family information could not load: ${familyInformationError.message}`);
   const rangeStart = new Date();
   const rangeEnd = new Date(rangeStart);
   rangeEnd.setUTCMonth(rangeEnd.getUTCMonth() + 3);
@@ -52,10 +54,44 @@ export default async function ClientPortalPage() {
   }
   const money = (cents: number, currency: string) => new Intl.NumberFormat("en-US", { style: "currency", currency }).format(cents / 100);
   const statementItems = (value: Json) => Array.isArray(value) ? value.filter((item): item is Record<string, Json | undefined> => Boolean(item) && typeof item === "object" && !Array.isArray(item)) : [];
+  const familyAccounts = new Map<string, {
+    schoolName: string;
+    accountName: string;
+    payerName: string;
+    payerEmail: string;
+    payerPhone: string | null;
+    students: Array<{ id: string; name: string; email: string | null; phone: string | null }>;
+  }>();
+  for (const row of familyInformation ?? []) {
+    const key = `${row.school_id}:${row.billing_account_id}`;
+    const account = familyAccounts.get(key) ?? {
+      schoolName: row.school_name,
+      accountName: row.billing_account_name,
+      payerName: row.payer_name,
+      payerEmail: row.payer_email,
+      payerPhone: row.payer_phone,
+      students: [],
+    };
+    if (row.student_id && row.student_name && !account.students.some((student) => student.id === row.student_id)) {
+      account.students.push({ id: row.student_id, name: row.student_name, email: row.student_email, phone: row.student_phone });
+    }
+    familyAccounts.set(key, account);
+  }
 
   return <main className="mx-auto min-h-screen max-w-5xl px-5 py-10 sm:px-8 sm:py-16">
     <header className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end"><div><p className="text-sm text-brand">Family scheduling</p><h1 className="mt-3 font-display text-5xl">Upcoming lessons</h1><p className="mt-3 text-xs text-muted">Signed in as {email}</p><p className="mt-1 text-xs leading-5 text-muted">Need to change this email? Contact your school. They manage the email connected to your family account.</p></div><PortalSignOut /></header>
     <p className="mt-6 max-w-2xl text-sm leading-6 text-muted">Scheduled lessons for the next three months. On phones, the same calendar becomes a compact agenda for easier reading.</p>
+    <section className="mt-section">
+      <h2 className="font-display text-3xl">Family information</h2>
+      <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">This is the contact information your school has on file. Contact the school if anything needs to change.</p>
+      <div className="mt-6 grid gap-5">{Array.from(familyAccounts.entries()).map(([key, account]) => <article key={key} className="ui-card p-5 sm:p-6">
+        <header><h3 className="font-display text-2xl">{account.accountName}</h3><p className="mt-1 text-xs text-muted">{account.schoolName}</p></header>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          <div><p className="text-xs uppercase tracking-[0.12em] text-muted">Family contact</p><p className="mt-2 text-sm font-medium">{account.payerName}</p><p className="mt-1 text-sm text-muted">{account.payerEmail}</p>{account.payerPhone ? <p className="mt-1 text-sm text-muted">{account.payerPhone}</p> : null}</div>
+          <div><p className="text-xs uppercase tracking-[0.12em] text-muted">Students</p>{account.students.length ? <ul className="mt-2 grid gap-3">{account.students.map((student) => <li key={student.id}><p className="text-sm font-medium">{student.name}</p>{student.email ? <p className="mt-1 text-sm text-muted">{student.email}</p> : null}{student.phone ? <p className="mt-1 text-sm text-muted">{student.phone}</p> : null}</li>)}</ul> : <p className="mt-2 text-sm text-muted">No students are attached to this family account.</p>}</div>
+        </div>
+      </article>)}</div>
+    </section>
     <section className="mt-section">
       <h2 className="font-display text-3xl">Statements</h2>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">Verify amounts and payment status here whenever an email seems unusual. Approval means you accepted the amount; it does not mean payment is complete.</p>

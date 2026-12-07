@@ -6143,6 +6143,22 @@ export type Database = {
           school_name: string
         }[]
       }
+      get_client_portal_family_information: {
+        Args: never
+        Returns: {
+          billing_account_id: string
+          billing_account_name: string
+          payer_email: string
+          payer_name: string
+          payer_phone: string | null
+          school_id: string
+          school_name: string
+          student_email: string | null
+          student_id: string | null
+          student_name: string | null
+          student_phone: string | null
+        }[]
+      }
       get_client_portal_lessons: {
         Args: never
         Returns: {
