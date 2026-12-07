@@ -11,8 +11,8 @@ export function LessonOutcomeForm({
   action: (outcome: string, staffNotes: string, familyNotes: string) => Promise<Result>;
 }) {
   const [outcome, setOutcome] = useState("completed");
-  const [staffNotes, setStaffNotes] = useState("");
-  const [familyNotes, setFamilyNotes] = useState("");
+  const [notes, setNotes] = useState("");
+  const [shareWithFamily, setShareWithFamily] = useState(false);
   const labels: Record<string, string> = {
     completed: "taught as planned",
     no_show: "student did not attend",
@@ -30,17 +30,19 @@ export function LessonOutcomeForm({
         ))}
       </div>
       <label className="mt-5 block">
-        <span className="text-xs text-muted">Private staff notes (optional)</span>
-        <textarea value={staffNotes} onChange={(event) => setStaffNotes(event.target.value)} maxLength={2000} rows={3} className="mt-2 w-full resize-y border border-line bg-surface px-4 py-3 text-sm outline-none focus:border-brand" />
+        <span className="text-xs text-muted">Notes (optional)</span>
+        <textarea value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={2000} rows={3} placeholder="Add anything worth remembering about this lesson…" className="mt-2 w-full resize-y border border-line bg-surface px-4 py-3 text-sm outline-none focus:border-brand" />
       </label>
-      <label className="mt-5 block">
-        <span className="text-xs text-muted">Note shared with the family (optional)</span>
-        <textarea value={familyNotes} onChange={(event) => setFamilyNotes(event.target.value)} maxLength={2000} rows={3} placeholder="Practice focus, progress, or a reminder the family should see…" className="mt-2 w-full resize-y border border-line bg-surface px-4 py-3 text-sm outline-none focus:border-brand" />
-        <span className="mt-1 block text-xs leading-5 text-muted">This appears in the family portal for this lesson. Do not include private staff context.</span>
+      <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-control border border-line bg-surface px-4 py-3">
+        <input type="checkbox" checked={shareWithFamily} onChange={(event) => setShareWithFamily(event.target.checked)} className="mt-0.5" />
+        <span>
+          <span className="block text-sm">Share this note with the family</span>
+          <span className="mt-1 block text-xs leading-5 text-muted">Off by default. When selected, the note appears with this lesson in the family portal.</span>
+        </span>
       </label>
       <div className="mt-5">
         <HoldToConfirm
-          action={() => action(outcome, staffNotes, familyNotes)}
+          action={() => action(outcome, shareWithFamily ? "" : notes, shareWithFamily ? notes : "")}
           idleLabel={`Hold to record: ${labels[outcome]}`}
           successLabel="Lesson logged"
           refreshOnSuccess
