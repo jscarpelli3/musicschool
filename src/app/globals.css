@@ -19,8 +19,8 @@
   --ui-shadow-soft: 0 0.75rem 1.875rem rgb(0 12 28 / 0.34);
   --ui-shadow-medium: 0 1.25rem 3.5rem rgb(0 10 24 / 0.42);
   --ui-shadow-strong: 0 2rem 7rem rgb(0 7 18 / 0.58);
-  --ui-radius-control: 0.125rem;
-  --ui-radius-card: 0.75rem;
+  --ui-radius-control: 0;
+  --ui-radius-card: 0;
   --ui-radius-panel: 0;
   --ui-space-control: 0.6875rem;
   --ui-space-card: 1.5rem;
