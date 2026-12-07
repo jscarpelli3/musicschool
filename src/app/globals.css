@@ -470,10 +470,7 @@ body {
   min-height: 100vh;
   margin: 0;
   background-color: var(--ui-canvas);
-  background-image:
-    radial-gradient(ellipse 78% 24% at -8% 18%, transparent 67.8%, color-mix(in srgb, var(--ui-brand) 8%, transparent) 68.1%, transparent 68.7%),
-    radial-gradient(ellipse 62% 31% at 108% 54%, transparent 70.2%, color-mix(in srgb, var(--ui-ink) 5%, transparent) 70.5%, transparent 71.1%),
-    radial-gradient(ellipse 92% 27% at 38% 108%, transparent 73.4%, color-mix(in srgb, var(--ui-brand) 6%, transparent) 73.7%, transparent 74.3%);
+  background-image: radial-gradient(ellipse at center, transparent 52%, color-mix(in srgb, var(--ui-ink) 2%, transparent) 100%);
   background-attachment: fixed;
   color: var(--ui-ink);
   font-family: var(--ui-font-sans);
@@ -487,7 +484,7 @@ body::before {
   inset: 0;
   pointer-events: none;
   content: "";
-  opacity: 0.052;
+  opacity: 0.034;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
   mix-blend-mode: soft-light;
 }
@@ -495,33 +492,16 @@ body::before {
 body::after {
   position: fixed;
   z-index: -1;
-  inset: -8vmax;
+  inset: 0;
   pointer-events: none;
   content: "";
-  background-image:
-    repeating-radial-gradient(ellipse 58% 32% at 4% 22%, transparent 0 4.8rem, color-mix(in srgb, var(--ui-brand) 8%, transparent) 4.86rem 4.93rem, transparent 5rem 8.4rem),
-    repeating-radial-gradient(ellipse 46% 38% at 96% 72%, transparent 0 6.2rem, color-mix(in srgb, var(--ui-ink) 5%, transparent) 6.27rem 6.33rem, transparent 6.4rem 11rem),
-    linear-gradient(103deg, transparent 12%, color-mix(in srgb, var(--ui-brand) 4%, transparent) 12.15%, transparent 12.4% 74%, color-mix(in srgb, var(--ui-ink) 4%, transparent) 74.15%, transparent 74.4%);
-  transform: rotate(-1.7deg) scale(1.04);
-  transform-origin: center;
-  filter: blur(0.18px);
+  background: radial-gradient(ellipse at 50% 46%, transparent 62%, color-mix(in srgb, black 7%, transparent));
 }
 
 .ui-card {
   border-radius: var(--ui-radius-card);
-  background-color: var(--ui-surface-raised);
-  background-image:
-    radial-gradient(ellipse 84% 28% at -15% 14%, transparent 72%, color-mix(in srgb, var(--ui-brand) 5%, transparent) 72.5%, transparent 73.2%),
-    linear-gradient(107deg, transparent 0 68%, color-mix(in srgb, var(--ui-ink) 2.5%, transparent) 68.2%, transparent 68.7%);
+  background: var(--ui-surface-raised);
   box-shadow: var(--ui-shadow-soft);
-}
-
-h1,
-h2,
-h3 {
-  text-shadow:
-    0.018em 0 color-mix(in srgb, var(--ui-brand) 13%, transparent),
-    -0.012em 0.01em color-mix(in srgb, var(--ui-danger) 7%, transparent);
 }
 
 .needs-scheduling-card[data-empty="true"] {
