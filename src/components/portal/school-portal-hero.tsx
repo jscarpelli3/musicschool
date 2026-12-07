@@ -16,7 +16,7 @@ export function SchoolPortalHero({
         {action}
       </div>
       <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-end sm:gap-8">
-        {logoUrl ? <div className="grid h-28 w-44 shrink-0 place-items-center rounded-control bg-surface-raised p-4 shadow-[var(--ui-shadow-soft)] sm:h-32 sm:w-52">
+        {logoUrl ? <div className="grid size-28 shrink-0 place-items-center overflow-hidden rounded-control bg-surface-raised shadow-[var(--ui-shadow-soft)] sm:size-32">
           <img /* eslint-disable-line @next/next/no-img-element */ src={logoUrl} alt={`${schoolName} logo`} className="max-h-full max-w-full object-contain" />
         </div> : <div aria-hidden="true" className="grid size-28 shrink-0 place-items-center rounded-control bg-canvas font-display text-5xl text-brand shadow-[var(--ui-shadow-soft)] sm:size-32 sm:text-6xl">{schoolName.slice(0, 1).toUpperCase()}</div>}
         <h1 className="max-w-3xl font-display text-4xl leading-[0.95] text-canvas sm:text-6xl">{schoolName}</h1>
