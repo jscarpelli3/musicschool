@@ -8,6 +8,7 @@ import { PortalRescheduleSlots } from "./portal-reschedule-slots";
 
 export type LessonCalendarItem = {
   lessonId: string;
+  studentId: string;
   studentName: string;
   teacherName: string;
   productName: string;
@@ -50,6 +51,7 @@ export function LessonCalendar({
   const [activeAction, setActiveAction] = useState<
     "reschedule" | "reschedule-request" | "cancellation" | null
   >(null);
+  const [activeStudentId, setActiveStudentId] = useState<string | null>(null);
   const [submittedRequests, setSubmittedRequests] = useState<
     Record<string, NonNullable<LessonCalendarItem["pendingRequest"]>>
   >({});
@@ -66,6 +68,18 @@ export function LessonCalendar({
     day: "numeric",
     year: "numeric",
   });
+  const students = Array.from(
+    new Map(lessons.map((lesson) => [lesson.studentId, lesson.studentName])).entries(),
+  ).map(([id, name]) => ({ id, name }));
+  const visibleLessons = activeStudentId
+    ? lessons.filter((lesson) => lesson.studentId === activeStudentId)
+    : lessons;
+
+  function chooseStudent(studentId: string | null) {
+    setActiveStudentId(studentId);
+    setSelectedLesson(null);
+    setActiveAction(null);
+  }
 
   function openLesson(lesson: LessonCalendarItem, opener: HTMLButtonElement) {
     window.dispatchEvent(new Event("common-time:open-lesson-drawer"));
@@ -82,16 +96,27 @@ export function LessonCalendar({
 
   return (
     <>
+      {students.length > 1 ? (
+        <nav aria-label="Choose a student" className="mb-6 overflow-x-auto border-b border-line">
+          <div className="flex min-w-max gap-1" role="tablist">
+            <button type="button" role="tab" aria-selected={activeStudentId === null} onClick={() => chooseStudent(null)} className={`border-b-2 px-4 py-3 text-sm font-medium ${activeStudentId === null ? "border-brand text-brand" : "border-transparent text-muted hover:text-ink"}`}>All students</button>
+            {students.map((student) => <button key={student.id} type="button" role="tab" aria-selected={activeStudentId === student.id} onClick={() => chooseStudent(student.id)} className={`border-b-2 px-4 py-3 text-sm font-medium ${activeStudentId === student.id ? "border-brand text-brand" : "border-transparent text-muted hover:text-ink"}`}>{student.name}</button>)}
+          </div>
+        </nav>
+      ) : null}
       <CalendarRange
         id={id}
-        items={lessons}
+        items={visibleLessons}
         rangeStart={rangeStart}
         rangeEnd={rangeEnd}
         timeZone={timeZone}
         getItemDate={(lesson) => new Date(lesson.startsAt)}
         getItemKey={(lesson) => lesson.lessonId}
         emptyMonthLabel="No lessons this month"
-        renderItem={(lesson, { view }) => (
+        renderItem={(lesson, { view }) => {
+          const request = submittedRequests[lesson.lessonId] ?? lesson.pendingRequest;
+          const cancellationRequested = request?.type === "cancellation";
+          return (
           <button
             type="button"
             onClick={(event) => openLesson(lesson, event.currentTarget)}
@@ -113,6 +138,7 @@ export function LessonCalendar({
                   {lesson.placeName} · until{" "}
                   {time.format(new Date(lesson.endsAt))}
                 </p>
+                {cancellationRequested ? <span className="mt-2 inline-flex rounded-full border border-danger/40 bg-danger/10 px-2 py-1 text-[10px] font-medium uppercase tracking-[0.06em] text-danger">Cancellation requested</span> : null}
               </article>
             ) : (
               <article className="border-l-2 border-brand bg-surface px-2 py-2 transition-colors hover:border-ink hover:bg-surface/70">
@@ -131,10 +157,12 @@ export function LessonCalendar({
                 >
                   {lesson.productName}
                 </p>
+                {cancellationRequested ? <p className="mt-1 text-[10px] font-medium leading-4 text-danger">Cancellation requested</p> : null}
               </article>
             )}
           </button>
-        )}
+          );
+        }}
       />
       {selectedLesson ? (
         <LessonDrawerShell
