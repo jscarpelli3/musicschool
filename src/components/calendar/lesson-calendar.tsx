@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { MdNotes } from "react-icons/md";
 import { CalendarRange } from "./calendar-range";
 import { LessonRequestControls } from "./lesson-request-controls";
 import { LessonDrawerShell } from "@/components/ui/lesson-drawer-shell";
@@ -121,7 +122,7 @@ export function LessonCalendar({
           <button
             type="button"
             onClick={(event) => openLesson(lesson, event.currentTarget)}
-            aria-label={`Open ${lesson.studentName}'s ${lesson.productName} lesson`}
+            aria-label={`Open ${lesson.studentName}'s ${lesson.productName} lesson${lesson.familyNote ? ", note attached" : ""}`}
             className="block w-full text-left outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
           >
             {view === "agenda" ? (
@@ -139,12 +140,14 @@ export function LessonCalendar({
                   {lesson.placeName} · until{" "}
                   {time.format(new Date(lesson.endsAt))}
                 </p>
+                {lesson.familyNote ? <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-brand"><MdNotes aria-hidden="true" className="text-sm" /> Note attached</span> : null}
                 {cancellationRequested ? <span className="mt-2 inline-flex rounded-full border border-danger/40 bg-danger/10 px-2 py-1 text-[10px] font-medium uppercase tracking-[0.06em] text-danger">Cancellation requested</span> : null}
               </article>
             ) : (
               <article className="border-l-2 border-brand bg-surface px-2 py-2 transition-colors hover:border-ink hover:bg-surface/70">
-                <p className="text-xs text-brand">
-                  {time.format(new Date(lesson.startsAt))}
+                <p className="flex items-center justify-between gap-2 text-xs text-brand">
+                  <span>{time.format(new Date(lesson.startsAt))}</span>
+                  {lesson.familyNote ? <MdNotes aria-label="Note attached" className="shrink-0 text-sm" /> : null}
                 </p>
                 <p
                   className="mt-1 truncate text-xs text-ink"
