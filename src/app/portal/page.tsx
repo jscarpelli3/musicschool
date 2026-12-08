@@ -9,7 +9,6 @@ import { InvoiceDecisionControls } from "./invoice-decision-controls";
 import { AuthPhotoShell } from "@/components/auth/auth-photo-shell";
 import { SchoolPortalHero } from "@/components/portal/school-portal-hero";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { PencilRule } from "@/components/ui/sketch-accents";
 
 export const dynamic = "force-dynamic";
 
@@ -106,10 +105,10 @@ export default async function ClientPortalPage() {
     ? singleFamilyName ? `${singleFamilyName} Family` : "Family"
     : "Your families";
 
-  return <div data-school-theme={primaryBrand.theme_key} data-school-font={primaryBrand.font_key} className="family-portal-shell min-h-screen bg-canvas text-ink"><main className="mx-auto min-h-screen max-w-5xl px-5 py-10 sm:px-8 sm:py-16">
+  return <div data-school-theme={primaryBrand.theme_key} data-school-font={primaryBrand.font_key} className="min-h-screen bg-canvas text-ink"><main className="mx-auto min-h-screen max-w-5xl px-5 py-10 sm:px-8 sm:py-16">
     <SchoolPortalHero schoolName={primaryBrand.name} logoUrl={primaryBrand.logoUrl} action={<PortalSignOut />} />
-    <header className="mt-9"><p className="text-sm text-brand">Family account</p><h2 className="mt-2 font-display text-4xl sm:text-5xl">{familyHeading}</h2><p className="mt-3 text-xs text-muted">Signed in as {email}</p><p className="mt-1 text-xs leading-5 text-muted">Need to change this email? Contact your school. They manage the email connected to your family account.</p><PencilRule className="mt-5 h-3 w-full text-line" /></header>
-    <div className="mt-8 grid gap-5">{familyEntries.map(([key, account]) => <article key={key} className="py-5 sm:py-6">
+    <header className="mt-9"><p className="text-sm text-brand">Family account</p><h2 className="mt-2 font-display text-4xl sm:text-5xl">{familyHeading}</h2><p className="mt-3 text-xs text-muted">Signed in as {email}</p><p className="mt-1 text-xs leading-5 text-muted">Need to change this email? Contact your school. They manage the email connected to your family account.</p></header>
+    <div className="mt-8 grid gap-5">{familyEntries.map(([key, account]) => <article key={key} className="border-y border-line py-5 sm:py-6">
         {familyEntries.length > 1 ? <header><h2 className="font-display text-2xl">{account.accountName}</h2><p className="mt-1 text-xs text-muted">{account.schoolName}</p></header> : <p className="text-xs text-muted">Information on file with {account.schoolName}</p>}
         <div className={`${familyEntries.length > 1 ? "mt-5 " : "mt-3 "}grid gap-5 sm:grid-cols-2`}>
           <div><p className="text-xs uppercase tracking-[0.12em] text-muted">Family contact</p><p className="mt-2 text-sm font-medium">{account.payerName}</p><p className="mt-1 text-sm text-muted">{account.payerEmail}</p>{account.payerPhone ? <p className="mt-1 text-sm text-muted">{account.payerPhone}</p> : null}</div>
@@ -119,28 +118,26 @@ export default async function ClientPortalPage() {
     <section className="mt-section">
       <h2 className="font-display text-3xl">Statements</h2>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">Amounts, approvals, and payment status from your school.</p>
-      <PencilRule className="mt-4 h-3 w-full text-line" />
-      <div className="ui-card mt-6 overflow-hidden">{statements?.length ? statements.map((statement, statementIndex) => {
+      <div className="ui-card mt-6 divide-y divide-line overflow-hidden">{statements?.length ? statements.map((statement) => {
         const descriptor = billingPeriodDescriptor(statement.period_status);
         const items = statementItems(statement.line_items);
-        return <div key={statement.billing_period_id}><details>
+        return <details key={statement.billing_period_id}>
           <summary className="grid cursor-pointer list-none gap-2 px-4 py-3.5 sm:grid-cols-[minmax(0,1fr)_9rem_7rem] sm:items-center sm:px-5">
             <span className="min-w-0"><strong className="block truncate text-sm font-medium">{statement.period_label}</strong><span className="mt-0.5 block truncate text-xs text-muted">{statement.school_name}</span></span>
             <span className="text-xs font-medium text-brand sm:text-center">{descriptor.label}</span>
             <strong className="text-sm font-semibold sm:text-right">{money(statement.amount_due_cents, statement.currency)}</strong>
           </summary>
-          <PencilRule className="h-3 w-full text-line" /><div className="bg-surface px-4 py-4 sm:px-5">
+          <div className="border-t border-line bg-surface px-4 py-4 sm:px-5">
             <ul className="grid gap-2 text-sm">{items.map((item, index) => <li key={`${String(item.description)}-${index}`} className="flex justify-between gap-5"><span>{String(item.description ?? "Statement item")}</span><span className="shrink-0">{money(Number(item.amount_cents ?? 0), statement.currency)}</span></li>)}</ul>
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted"><span>Approval: {statement.approval_status?.replaceAll("_", " ") ?? "not recorded"}</span><span>Payment: {statement.payment_status?.replaceAll("_", " ") ?? (statement.period_status === "paid" ? "paid" : "not completed")}</span></div>
             {statement.period_status === "approval_pending" && statement.approval_status === "pending" ? <InvoiceDecisionControls schoolId={statement.school_id} billingPeriodId={statement.billing_period_id} amount={money(statement.amount_due_cents, statement.currency)} /> : null}
           </div>
-        </details>{statementIndex < statements.length - 1 ? <PencilRule className="h-3 w-full text-line" /> : null}</div>;
+        </details>;
       }) : <div className="p-5"><p className="text-sm text-muted">No statements have been sent to this family yet.</p></div>}</div>
     </section>
     {collectionAccounts?.some((account) => account.mandate_status === "active") ? <section className="mt-section">
       <h2 className="font-display text-3xl">Automatic payment</h2>
       <p className="mt-2 text-sm text-muted">Review or change the permission you have given each school.</p>
-      <PencilRule className="mt-4 h-3 w-full text-line" />
       <div className="mt-6 grid gap-5">{collectionAccounts.filter((account) => account.mandate_status === "active" && account.accepted_at).map((account) => <AutomaticPaymentSettings
         key={account.mandate_id}
         schoolId={account.school_id}
@@ -156,7 +153,7 @@ export default async function ClientPortalPage() {
       />)}</div>
     </section> : null}
     <div className="mt-section space-y-section">{lessons?.length ? Array.from(schools.entries()).map(([schoolId, school]) => <section key={schoolId}>
-      <header className="mb-6"><h2 className="font-display text-3xl">{schools.size > 1 ? school.name : "Lesson calendar"}</h2><p className="mt-2 text-xs text-muted">Times shown in {school.timeZone}</p><PencilRule className="mt-4 h-3 w-full text-line" /></header>
+      <header className="mb-6"><h2 className="font-display text-3xl">{schools.size > 1 ? school.name : "Lesson calendar"}</h2><p className="mt-2 text-xs text-muted">Times shown in {school.timeZone}</p></header>
       <div className="ui-card p-5 sm:p-7"><LessonCalendar
           id={`family-lessons-${schoolId}`}
           lessons={school.lessons.map((lesson) => ({ lessonId: lesson.lesson_id, studentId: lesson.student_id, studentName: lesson.student_name, teacherName: lesson.teacher_name, productName: lesson.product_name, instrumentName: lesson.instrument_name, placeName: lesson.place_name, familyNote: lessonNoteById.get(lesson.lesson_id) ?? null, startsAt: lesson.starts_at, endsAt: lesson.ends_at, rescheduleAllowed: lesson.reschedule_allowed, pendingRequest: lesson.pending_request_id && lesson.pending_request_type && lesson.pending_request_status && lesson.pending_requested_at ? { id: lesson.pending_request_id, type: lesson.pending_request_type, status: lesson.pending_request_status, requestedAt: lesson.pending_requested_at } : null }))}

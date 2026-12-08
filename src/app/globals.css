@@ -504,12 +504,6 @@ body::after {
   box-shadow: var(--ui-shadow-soft);
 }
 
-.family-portal-shell {
-  --ui-shadow-soft: 0 0.2rem 0.65rem color-mix(in srgb, black 18%, transparent);
-  --ui-shadow-medium: 0 0.35rem 1rem color-mix(in srgb, black 22%, transparent);
-  --ui-shadow-strong: 0 0.6rem 1.75rem color-mix(in srgb, black 28%, transparent);
-}
-
 .needs-scheduling-card[data-empty="true"] {
   background: color-mix(in srgb, var(--ui-surface-raised) 72%, var(--ui-canvas));
   box-shadow: none;
