@@ -504,16 +504,6 @@ body::after {
   box-shadow: var(--ui-shadow-soft);
 }
 
-.dashboard-quick-action {
-  border-color: color-mix(in srgb, var(--ui-line) 82%, var(--ui-ink));
-  background: color-mix(in srgb, var(--ui-ink) 18%, var(--ui-surface-raised));
-}
-
-.dashboard-quick-action:hover {
-  border-color: var(--ui-brand);
-  background: color-mix(in srgb, var(--ui-ink) 26%, var(--ui-surface-raised));
-}
-
 .needs-scheduling-card[data-empty="true"] {
   background: color-mix(in srgb, var(--ui-surface-raised) 72%, var(--ui-canvas));
   box-shadow: none;

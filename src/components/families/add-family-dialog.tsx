@@ -6,7 +6,7 @@ import { AppSelect } from "@/components/ui/app-select";
 import { CommonTimeLoader } from "@/components/ui/common-time-loader";
 import { MdGroupAdd, MdPersonAdd } from "react-icons/md";
 import type { AddFamilyState } from "@/app/schools/[schoolId]/families/actions";
-import { DashboardQuickActionContent, dashboardQuickActionClass } from "@/components/dashboard/dashboard-quick-action";
+import { DashboardQuickActionContent, dashboardQuickActionClass, dashboardQuickActionStyle } from "@/components/dashboard/dashboard-quick-action";
 
 const initialState: AddFamilyState = { ok: false, message: "" };
 const field = "mt-2 w-full rounded-control border border-line bg-surface px-4 py-3 outline-none focus:border-brand";
@@ -39,7 +39,7 @@ export function AddFamilyDialog({ action, triggerLabel, largeKind, existingPayer
   const existingPayer = existingPayers.find((payer) => payer.id === existingPayerId);
   const usesExistingPayer = largeKind === "student" && connectionMode === "existing" && Boolean(existingPayer);
   const usesExistingStudent = largeKind === "payer" && connectionMode === "existing" && Boolean(existingStudentId);
-  return <FocusedModal triggerLabel={triggerLabel} title={title} description={description} open={open} onOpenChange={setOpen} triggerContent={triggerContent} triggerClassName={largeKind ? dashboardQuickActionClass : undefined}>
+  return <FocusedModal triggerLabel={triggerLabel} title={title} description={description} open={open} onOpenChange={setOpen} triggerContent={triggerContent} triggerClassName={largeKind ? dashboardQuickActionClass : undefined} triggerStyle={largeKind ? dashboardQuickActionStyle : undefined}>
     {pending ? <CommonTimeLoader label="Adding family…" compact showBrand={false} /> : <form action={submit} className="grid gap-5 sm:grid-cols-2">
       {largeKind ? <div className="sm:col-span-2 grid grid-cols-2 rounded-control bg-canvas/70 p-1">
         <button type="button" onClick={() => setConnectionMode("existing")} disabled={largeKind === "student" ? !existingPayers.length : !unconnectedStudents.length} className={`rounded-control px-3 py-2 text-sm ${connectionMode === "existing" ? "bg-surface-raised text-ink shadow-sm" : "text-muted"}`}>{largeKind === "student" ? "Existing payer" : "Existing student"}</button>
