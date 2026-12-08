@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
+import { PencilRule } from "@/components/ui/sketch-accents";
 
 type CalendarView = "agenda" | "grid";
 
@@ -20,6 +21,7 @@ type CalendarRangeProps<Item> = {
   renderItem: (item: Item, context: CalendarRenderContext) => ReactNode;
   emptyMonthLabel?: string;
   onSelectDate?: (dateKey: string) => void;
+  drawnRules?: boolean;
 };
 
 type CalendarMonth<Item> = {
@@ -85,36 +87,37 @@ function buildMonths<Item>({ items, rangeStart, rangeEnd, timeZone, getItemDate 
   return months;
 }
 
-export function CalendarRange<Item>({ id, items, rangeStart, rangeEnd, timeZone, getItemDate, getItemKey, renderItem, emptyMonthLabel = "No scheduled items", onSelectDate }: CalendarRangeProps<Item>) {
+export function CalendarRange<Item>({ id, items, rangeStart, rangeEnd, timeZone, getItemDate, getItemKey, renderItem, emptyMonthLabel = "No scheduled items", onSelectDate, drawnRules = false }: CalendarRangeProps<Item>) {
   const months = buildMonths({ items, rangeStart, rangeEnd, timeZone, getItemDate });
   const [visibleMonthIndex, setVisibleMonthIndex] = useState(0);
   const safeMonthIndex = Math.min(visibleMonthIndex, Math.max(months.length - 1, 0));
   const visibleMonths = months[safeMonthIndex] ? [months[safeMonthIndex]] : [];
 
   return <div>
-    {months.length > 1 ? <nav aria-label="Calendar month" className="mb-5 flex items-center justify-between border-b border-line pb-3">
+    {months.length > 1 ? <><nav aria-label="Calendar month" className={`flex items-center justify-between pb-3 ${drawnRules ? "" : "border-b border-line"}`}>
       <button type="button" disabled={safeMonthIndex === 0} onClick={() => setVisibleMonthIndex((current) => Math.max(0, current - 1))} className="text-action text-sm text-muted enabled:hover:text-ink disabled:opacity-35">← Previous</button>
       <p className="text-sm text-brand">{months[safeMonthIndex]?.label}</p>
       <button type="button" disabled={safeMonthIndex === months.length - 1} onClick={() => setVisibleMonthIndex((current) => Math.min(months.length - 1, current + 1))} className="text-action text-sm text-muted enabled:hover:text-ink disabled:opacity-35">Next →</button>
-    </nav> : null}
+    </nav>{drawnRules ? <PencilRule className="mb-5 h-3 w-full text-line" /> : <div className="mb-5" />}</> : null}
     <div>
     {visibleMonths.map((month) => {
       const firstWeekday = new Date(Date.UTC(month.year, month.month - 1, 1)).getUTCDay();
       const activeDays = month.days.filter((day) => day.items.length);
       return <section key={month.key} aria-labelledby={`${id}-${month.key}`} className="min-w-0">
-        <h2 id={`${id}-${month.key}`} className="border-b border-brand pb-3 font-display text-3xl">{month.label}</h2>
+        <h2 id={`${id}-${month.key}`} className={`pb-3 font-display text-3xl ${drawnRules ? "" : "border-b border-brand"}`}>{month.label}</h2>
+        {drawnRules ? <PencilRule className="h-3 w-full text-brand" /> : null}
 
         <div className="sm:hidden">
-          {activeDays.length ? <ol className="divide-y divide-line">
-            {activeDays.map((day) => <li key={day.dateKey} className="grid grid-cols-[4.5rem_1fr] gap-4 py-4">
+          {activeDays.length ? <ol className={drawnRules ? "" : "divide-y divide-line"}>
+            {activeDays.map((day, dayIndex) => <Fragment key={day.dateKey}><li className="grid grid-cols-[4.5rem_1fr] gap-4 py-4">
               <time dateTime={day.dateKey} className="text-sm text-muted">
                 <span className="block text-xs">{WEEKDAYS[new Date(`${day.dateKey}T00:00:00Z`).getUTCDay()].slice(0, 3)}</span>
                 <span className="mt-1 block font-display text-3xl text-ink">{day.day}</span>
                 {onSelectDate ? <button type="button" onClick={() => onSelectDate(day.dateKey)} className="mt-2 text-[10px] text-brand">Add lesson</button> : null}
               </time>
               <div className="space-y-3">{day.items.map((item) => <div key={getItemKey(item)}>{renderItem(item, { dateKey: day.dateKey, view: "agenda" })}</div>)}</div>
-            </li>)}
-          </ol> : <p className="border-b border-line py-6 text-sm text-muted">{emptyMonthLabel}</p>}
+            </li>{drawnRules && dayIndex < activeDays.length - 1 ? <PencilRule className="h-3 w-full text-line" /> : null}</Fragment>)}
+          </ol> : <><p className="py-6 text-sm text-muted">{emptyMonthLabel}</p>{drawnRules ? <PencilRule className="h-3 w-full text-line" /> : null}</>}
         </div>
 
         <div className="hidden sm:block">

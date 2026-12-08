@@ -5,7 +5,7 @@ import { CalendarRange } from "./calendar-range";
 import { LessonRequestControls } from "./lesson-request-controls";
 import { LessonDrawerShell } from "@/components/ui/lesson-drawer-shell";
 import { PortalRescheduleSlots } from "./portal-reschedule-slots";
-import { SketchNoteMark } from "@/components/ui/sketch-accents";
+import { PencilRule, SketchNoteMark } from "@/components/ui/sketch-accents";
 
 export type LessonCalendarItem = {
   lessonId: string;
@@ -99,7 +99,7 @@ export function LessonCalendar({
   return (
     <>
       {students.length > 1 ? (
-        <nav aria-label="Choose a student" className="mb-6 overflow-x-auto border-b border-line">
+        <nav aria-label="Choose a student" className="mb-6 overflow-x-auto">
           <div className="flex min-w-max gap-1" role="tablist">
             <button type="button" role="tab" aria-selected={activeStudentId === null} onClick={() => chooseStudent(null)} className={`border-b-2 px-4 py-3 text-sm font-medium ${activeStudentId === null ? "border-brand text-brand" : "border-transparent text-muted hover:text-ink"}`}>All students</button>
             {students.map((student) => <button key={student.id} type="button" role="tab" aria-selected={activeStudentId === student.id} onClick={() => chooseStudent(student.id)} className={`border-b-2 px-4 py-3 text-sm font-medium ${activeStudentId === student.id ? "border-brand text-brand" : "border-transparent text-muted hover:text-ink"}`}>{student.name}</button>)}
@@ -115,6 +115,7 @@ export function LessonCalendar({
         getItemDate={(lesson) => new Date(lesson.startsAt)}
         getItemKey={(lesson) => lesson.lessonId}
         emptyMonthLabel="No lessons this month"
+        drawnRules
         renderItem={(lesson, { view }) => {
           const request = submittedRequests[lesson.lessonId] ?? lesson.pendingRequest;
           const cancellationRequested = request?.type === "cancellation";
@@ -176,7 +177,7 @@ export function LessonCalendar({
           onClose={closeLesson}
           surface="canvas"
         >
-          <dl className="divide-y divide-line">
+          <dl>
             <div className="py-5">
               <dt className="text-xs text-muted">Date</dt>
               <dd className="mt-2 text-sm">
@@ -211,7 +212,7 @@ export function LessonCalendar({
             {selectedLesson.familyNote ? <div className="py-5"><dt className="text-xs text-brand">Note from your teacher</dt><dd className="mt-2 whitespace-pre-wrap text-sm leading-6">{selectedLesson.familyNote}</dd></div> : null}
           </dl>
           {!selectedLesson.pendingRequest && !submittedRequests[selectedLesson.lessonId] ? (
-            <section className="mt-8 border-t border-line pt-6">
+            <><PencilRule className="mt-8 h-3 w-full text-line" /><section className="mt-5">
               <h3 className="font-display text-2xl">Change this lesson</h3>
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
                 <button
@@ -229,7 +230,7 @@ export function LessonCalendar({
                   Cancel this lesson
                 </button> : null}
               </div>
-            </section>
+            </section></>
           ) : null}
           {activeAction === "reschedule" ? <PortalRescheduleSlots
             lessonId={selectedLesson.lessonId}
