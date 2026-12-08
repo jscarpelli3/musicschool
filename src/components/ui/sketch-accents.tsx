@@ -1,10 +1,10 @@
 type AccentProps = { className?: string };
 
-export function ScratchUnderline({ className = "" }: AccentProps) {
-  return <svg aria-hidden="true" viewBox="0 0 220 16" fill="none" className={className} preserveAspectRatio="none">
-    <path d="M3 7.5C38 5.4 72 8.8 108 6.4C145 4 181 6.1 217 4.8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" opacity=".72" />
-    <path d="M8 10.8C46 8.5 79 11.1 115 8.9C151 6.7 183 8.2 212 7.2" stroke="currentColor" strokeWidth="1.05" strokeLinecap="round" opacity=".42" />
-    <path d="M48 12.8C82 10.6 121 11.8 158 9.7" stroke="currentColor" strokeWidth=".7" strokeLinecap="round" opacity=".28" />
+export function PencilRule({ className = "" }: AccentProps) {
+  return <svg aria-hidden="true" viewBox="0 0 900 16" fill="none" className={className} preserveAspectRatio="none">
+    <path d="M4 7.5C142 5.4 271 8.8 421 6.4C574 4.1 724 6.2 896 4.8" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" opacity=".52" />
+    <path d="M14 10.7C161 8.7 304 11.1 457 8.9C614 6.8 751 8.3 880 7.2" stroke="currentColor" strokeWidth=".8" strokeLinecap="round" opacity=".3" />
+    <path d="M202 12.8C340 10.8 491 11.8 649 9.7" stroke="currentColor" strokeWidth=".55" strokeLinecap="round" opacity=".2" />
   </svg>;
 }
 
