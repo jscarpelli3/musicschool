@@ -65,8 +65,8 @@ export default async function SchoolLayout({ children, params }: { children: Rea
   return <div data-school-theme={school.theme_key} data-school-font={school.font_key} className="min-h-screen overflow-x-clip bg-canvas text-ink">
     <InstallPrompt />
     <SchoolSectionFrame schoolId={schoolId}>
-    <div className="min-w-0 overflow-x-clip sm:grid sm:grid-cols-[18rem_minmax(0,1fr)]">
-    <aside className="ct-line-right bg-canvas sm:sticky sm:top-0 sm:z-50 sm:h-dvh sm:self-start sm:overflow-visible sm:bg-surface/45">
+    <div className="min-w-0 sm:pl-72">
+    <aside className="ct-line-right bg-canvas sm:fixed sm:inset-y-0 sm:left-0 sm:z-50 sm:w-72 sm:overflow-visible sm:bg-surface/45">
     <div className="mx-auto max-w-7xl px-4 pt-5 sm:flex sm:h-full sm:flex-col sm:px-5 sm:pb-5 sm:pt-7">
       <header className="ct-line-bottom relative flex items-center justify-between gap-4 pb-6 sm:block">
         <div className="flex min-w-0 items-center gap-4 sm:block">

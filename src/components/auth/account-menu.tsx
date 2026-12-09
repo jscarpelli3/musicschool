@@ -15,7 +15,7 @@ export function AccountMenu({ avatarUrl, role, placement = "header" }: { avatarU
         <p className="text-[10px] uppercase tracking-[0.12em] text-muted">{role}</p>
         <div className="mt-2 grid gap-2 text-sm">
           <Link href="/profile#profile-info" className="font-medium text-ink transition hover:text-brand">Profile info</Link>
-          <AppSignOut className="text-left text-sm text-muted transition hover:text-danger" />
+          <AppSignOut className="text-left text-sm font-medium text-muted transition hover:text-danger" />
         </div>
       </div>
     </div>;
