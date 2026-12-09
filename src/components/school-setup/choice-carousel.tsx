@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { MdArrowBack, MdArrowForward } from "react-icons/md";
 
-export function ChoiceCarousel({ label, selectedValue, children }: { label: string; selectedValue: string; children: ReactNode }) {
+export function ChoiceCarousel({ label, children }: { label: string; children: ReactNode }) {
   const rail = useRef<HTMLDivElement>(null);
   const move = (direction: -1 | 1) => {
     const container = rail.current;
@@ -12,21 +12,6 @@ export function ChoiceCarousel({ label, selectedValue, children }: { label: stri
     const next = Math.max(0, Math.min(container.scrollLeft + direction * step, container.scrollWidth - container.clientWidth));
     container.scrollTo({ left: next, behavior: "smooth" });
   };
-  useEffect(() => {
-    const container = rail.current;
-    const selected = container?.querySelector<HTMLElement>("[data-choice-selected='true']");
-    if (!container || !selected) return;
-    const containerRect = container.getBoundingClientRect();
-    const selectedRect = selected.getBoundingClientRect();
-    const selectedStart = container.scrollLeft + selectedRect.left - containerRect.left;
-    const selectedEnd = selectedStart + selectedRect.width;
-    const visibleStart = container.scrollLeft;
-    const visibleEnd = visibleStart + container.clientWidth;
-    const maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
-    if (selectedStart < visibleStart) container.scrollTo({ left: Math.max(0, Math.min(selectedStart, maxScroll)), behavior: "smooth" });
-    else if (selectedEnd > visibleEnd) container.scrollTo({ left: Math.max(0, Math.min(selectedEnd - container.clientWidth, maxScroll)), behavior: "smooth" });
-  }, [selectedValue]);
-
   return <div role="region" aria-label={label} className="w-full min-w-0 max-w-full overflow-hidden [contain:inline-size]">
     <div className="mb-4 flex items-center justify-between gap-4">
       <p className="text-xs text-muted">Scroll or use the arrows to explore.</p>

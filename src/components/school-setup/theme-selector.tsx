@@ -25,7 +25,7 @@ export function ThemeSelector({
     <form id="school-theme-selector" action={action} className="w-full min-w-0 max-w-full overflow-hidden [contain:inline-size]">
       <fieldset className="w-full min-w-0 max-w-full overflow-hidden">
         <legend className="sr-only">School interface palette</legend>
-        <ChoiceCarousel label="School palettes" selectedValue={selected}>
+        <ChoiceCarousel label="School palettes">
           {SCHOOL_THEMES.map((theme) => (
             <label key={theme.key} data-school-theme={theme.key} data-choice-selected={theme.key === selected} className="w-[min(19rem,85%)] max-w-full shrink-0 snap-start cursor-pointer">
               <input
