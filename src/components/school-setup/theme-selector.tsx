@@ -22,12 +22,12 @@ export function ThemeSelector({
   const pendingTheme = SCHOOL_THEMES.find((theme) => theme.key === pending);
 
   return (
-    <form id="school-theme-selector" action={action} className="min-w-0 max-w-full overflow-hidden">
-      <fieldset className="min-w-0 max-w-full">
+    <form id="school-theme-selector" action={action} className="w-full min-w-0 max-w-full overflow-hidden [contain:inline-size]">
+      <fieldset className="w-full min-w-0 max-w-full overflow-hidden">
         <legend className="sr-only">School interface palette</legend>
         <ChoiceCarousel label="School palettes" selectedValue={selected}>
           {SCHOOL_THEMES.map((theme) => (
-            <label key={theme.key} data-school-theme={theme.key} data-choice-selected={theme.key === selected} className="w-[min(19rem,82vw)] shrink-0 snap-start cursor-pointer">
+            <label key={theme.key} data-school-theme={theme.key} data-choice-selected={theme.key === selected} className="w-[min(19rem,85%)] max-w-full shrink-0 snap-start cursor-pointer">
               <input
                 type="radio"
                 name="theme_key"
