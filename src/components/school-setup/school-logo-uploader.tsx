@@ -55,7 +55,7 @@ export function SchoolLogoUploader({ schoolId, compact = false }: { schoolId: st
   }
 
   return (
-    <div className={compact ? "mt-3" : "mt-4"}>
+    <div className={`min-w-0 max-w-full ${compact ? "mt-3" : "mt-4"}`}>
       <ImageUploadControls
         id={`school-logo-${schoolId}`}
         inputName="logo"

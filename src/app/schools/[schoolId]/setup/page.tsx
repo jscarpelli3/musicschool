@@ -41,7 +41,7 @@ export default async function SchoolInfoPage({ params, searchParams }: {
         : null;
 
   return (
-    <main className="mx-auto min-h-screen max-w-6xl px-5 py-10 sm:px-8 sm:py-section">
+    <main className="mx-auto min-h-screen w-full min-w-0 max-w-6xl overflow-x-clip px-5 py-10 sm:px-8 sm:py-section">
       <SetupHeader schoolId={schoolId} schoolName={school.name} active="info" />
       {logoMessage ? <p className={`mt-5 rounded-control bg-surface-raised px-4 py-3 text-sm ${logoMessage.error ? "text-danger" : "text-brand"}`}>{logoMessage.text}</p> : null}
       <section className="ui-card mt-6 grid gap-8 p-6 md:grid-cols-[1fr_2fr] md:gap-12 md:p-8">
@@ -50,12 +50,12 @@ export default async function SchoolInfoPage({ params, searchParams }: {
           <p className="mt-3 text-sm leading-6 text-muted">The details families and staff use to recognize and contact the school.</p>
         </div>
         <div>
-          <div className="flex items-center gap-6">
+          <div className="flex min-w-0 flex-wrap items-center gap-6">
             {logo?.signedUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={logo.signedUrl} alt={`${school.name} logo`} className="h-24 w-24 border border-line object-contain p-3" />
             ) : <div className="grid h-24 w-24 place-items-center border border-line font-display text-4xl text-brand">{school.name[0]}</div>}
-            <SchoolLogoUploader schoolId={schoolId} />
+            <div className="min-w-0 flex-1"><SchoolLogoUploader schoolId={schoolId} /></div>
           </div>
         </div>
       </section>
