@@ -123,11 +123,6 @@ export async function SchoolWorkspace({ schoolId, view, initialLessonId,previewD
   const instrumentIdsByTeacher = (teacherInstrumentRows ?? []).reduce<Record<string,string[]>>((groups,item)=>{(groups[item.teacher_id]??=[]).push(item.instrument_id);return groups;},{});
   const placeDetails = Object.fromEntries((placeRows ?? []).map((place) => [place.id, { name: lessonPlaceLabel(place), details: place.kind === "school" ? place.details : null }]));
   const billingAccounts = new Map((billingAccountRows ?? []).map((account) => [account.id, account]));
-  const invoicePayers = (billingAccountRows ?? []).map((account) => ({
-    id: account.id,
-    name: account.name,
-    students: (billingLinkRows ?? []).filter((link) => link.billing_account_id === account.id).flatMap((link) => studentNames[link.student_id] ? [studentNames[link.student_id]] : []).sort((a, b) => a.localeCompare(b)),
-  })).sort((a, b) => a.name.localeCompare(b.name));
   const studentDetails = Object.fromEntries((studentRows ?? []).flatMap(({ person_id }) => {
     const student = people.get(person_id);
     if (!student) return [];

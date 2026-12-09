@@ -68,17 +68,17 @@ export default async function SchoolLayout({ children, params }: { children: Rea
     <div className="sm:pl-72">
     <aside className="border-line bg-canvas sm:fixed sm:inset-y-0 sm:left-0 sm:z-50 sm:w-72 sm:overflow-y-auto sm:border-r sm:bg-surface/45">
     <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-5 sm:pt-7">
-      <header className="flex items-center justify-between gap-4 border-b border-line pb-5 sm:flex-col sm:items-stretch sm:gap-4">
-        <div className="flex min-w-0 items-center gap-4 sm:gap-5">
+      <header className="relative flex items-center justify-between gap-4 border-b border-line pb-5 sm:block">
+        <div className="flex min-w-0 items-center gap-4 sm:block">
           <span className="relative grid size-16 shrink-0 place-items-center border border-line bg-surface sm:size-20">
             {logo?.signedUrl ? <img /* eslint-disable-line @next/next/no-img-element */ src={logo.signedUrl} alt={`${school.name} logo`} className="h-full w-full object-contain p-2" /> : <span className="grid h-full w-full place-items-center text-2xl font-semibold text-brand sm:text-3xl">{school.name.slice(0,1).toUpperCase()}</span>}
             {capabilities.has("school.setup.manage") ? <Link href={`/schools/${schoolId}/setup`} aria-label="School settings" title="School settings" className="absolute -bottom-1 -right-1 grid size-8 place-items-center rounded-full border border-line bg-canvas text-muted shadow-sm transition hover:border-brand hover:text-brand sm:size-9"><MdSettings aria-hidden="true" className="text-lg" /></Link> : null}
           </span>
-          <span className="min-w-0 flex-1">
-            <Link href={`/schools/${schoolId}`} className="block whitespace-normal break-words font-display text-[clamp(1.5rem,4vw,2.25rem)] leading-tight hover:text-brand">{school.name}</Link>
+          <span className="min-w-0 flex-1 sm:mt-4 sm:block sm:pr-0">
+            <Link href={`/schools/${schoolId}`} className="block whitespace-normal break-normal font-display text-[clamp(1.5rem,4vw,2.25rem)] leading-tight hover:text-brand sm:text-2xl">{school.name}</Link>
           </span>
         </div>
-        <div className="flex shrink-0 items-center justify-end gap-3"><AccountMenu avatarUrl={avatarUrl} role={membership.role} /></div>
+        <div className="flex shrink-0 items-center justify-end gap-3 sm:absolute sm:right-0 sm:top-0"><AccountMenu avatarUrl={avatarUrl} role={membership.role} /></div>
       </header>
       <SchoolManagementNav schoolId={schoolId} timeZone={school.timezone} lessonCreationOptions={lessonCreationOptions} studentIdsByFamily={studentIdsByFamily} invoicePayers={invoicePayers} addFamilyAction={capabilities.has("school.billing.manage") ? addStudentAndPayer.bind(null, schoolId) : undefined} existingPayers={existingPayers} unconnectedStudents={unconnectedStudents} capabilities={[...capabilities]} students={studentDirectory} families={familyDirectory} staff={staffDirectory} recentApprovals={approvalSummary.items.map((item) => ({ id: item.id, kind: item.kind, status: item.status, teacherId: item.teacherId, studentId: item.studentId, teacher: item.teacher, student: item.student, detail: item.kind === "schedule_proposal" ? "Schedule change" : item.requestType === "cancellation" ? "Cancellation request" : "Reschedule request" }))} finishedApprovals={approvalSummary.finishedItems.map((item) => ({ id: item.id, kind: item.kind, status: item.status, teacherId: item.teacherId, studentId: item.studentId, teacher: item.teacher, student: item.student, detail: item.kind === "schedule_proposal" ? "Schedule change" : item.requestType === "cancellation" ? "Cancellation request" : "Reschedule request" }))} approvalCount={approvalSummary.count} recentInvoices={invoiceSummary.invoices.slice(0, 5)} invoiceCount={invoiceSummary.attentionCount} />
     </div>
