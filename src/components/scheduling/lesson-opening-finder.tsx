@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { LessonCreationOptions } from "./lesson-creation-dialog";
 import { clockTime, minutesFromTime } from "@/lib/scheduling/time-options";
 import { teacherIdsWithAvailabilityOnDates } from "@/lib/scheduling/availability-windows";
@@ -184,7 +185,7 @@ export function LessonOpeningFinder({ options, timeZone, onChoose, onManualAdd, 
     {triggerVariant === "nav" ? <button ref={triggerRef} type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 text-sm text-brand transition hover:text-brand-hover"><MdSearch aria-hidden="true" className="text-lg" />Find a time</button> : triggerVariant === "inline" ? <button ref={triggerRef} type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 text-sm text-brand transition hover:text-brand-hover"><MdSearch aria-hidden="true" />Find a time →</button> : triggerVariant === "button" ? <button ref={triggerRef} type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-2 rounded-control border border-brand px-4 py-2.5 text-sm text-brand transition hover:bg-brand hover:text-canvas"><MdSearch aria-hidden="true" className="text-lg" />Find a time</button> : <button ref={triggerRef} type="button" onClick={() => setOpen(true)} className={size === "dashboard" ? dashboardQuickActionClass : `flex h-full w-full flex-col items-center justify-center rounded-card border border-transparent bg-surface-raised/55 text-center shadow-[var(--ui-shadow-soft)] transition duration-200 hover:-translate-y-1 hover:scale-[1.025] hover:border-brand/50 hover:bg-surface-raised hover:text-brand hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${triggerSize}`} style={size === "dashboard" ? dashboardQuickActionStyle : undefined}>
         {size === "dashboard" ? <DashboardQuickActionContent icon={MdSearch} title="Find an opening" description={`Filter a week by ${soloTeacherId ? "lesson, day, or time" : "teacher, lesson, day, or time"} to see exactly what is available.`} /> : <><MdSearch aria-hidden="true" className={`${iconSize} text-brand`} /><span className={`font-display font-normal tracking-[-0.03em] ${titleSize}`}>Find an opening</span></>}
       </button>}
-    {open ? <div className="fixed inset-0 z-[120]" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+    {open && typeof document !== "undefined" ? createPortal(<div className="fixed inset-0 z-[120]" role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <button type="button" aria-label="Close opening finder" onClick={closeFinder} className="fixed inset-0 border-0 bg-[var(--ui-overlay)]" />
       <section className="fixed left-1/2 top-1/2 z-[121] max-h-[calc(100dvh-2rem)] w-[min(72rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto border border-line bg-surface p-6 shadow-xl sm:p-8">
         <header className="relative border-b border-line pb-6 text-center">
@@ -196,6 +197,6 @@ export function LessonOpeningFinder({ options, timeZone, onChoose, onManualAdd, 
         </header>
         <div className="pt-6">{finder}</div>
       </section>
-    </div> : null}
+    </div>, document.querySelector<HTMLElement>("[data-school-theme]") ?? document.body) : null}
   </>;
 }

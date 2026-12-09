@@ -101,6 +101,17 @@
   }
 }
 
+@media (min-width: 640px) {
+  .notification-control > .ui-card,
+  .sidebar-approval-control > .ui-card {
+    top: auto !important;
+    bottom: 0;
+    max-height: calc(100dvh - 1rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
 [data-school-font="editorial"] {
   --ui-font-sans: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   --ui-font-display: var(--font-display), Georgia, serif;
