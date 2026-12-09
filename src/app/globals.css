@@ -19,8 +19,8 @@
   --ui-shadow-soft: 0 0.75rem 1.875rem rgb(0 12 28 / 0.34);
   --ui-shadow-medium: 0 1.25rem 3.5rem rgb(0 10 24 / 0.42);
   --ui-shadow-strong: 0 2rem 7rem rgb(0 7 18 / 0.58);
-  --ui-radius-control: 0.125rem;
-  --ui-radius-card: 0.75rem;
+  --ui-radius-control: 0;
+  --ui-radius-card: 0;
   --ui-radius-panel: 0;
   --ui-space-control: 0.6875rem;
   --ui-space-card: 1.5rem;
@@ -43,6 +43,40 @@
 .attention-cue {
   position: relative;
   box-shadow: 0 0 0.75rem color-mix(in srgb, var(--ui-brand) 10%, transparent);
+}
+
+.ct-line-top,
+.ct-line-bottom,
+.ct-rule-y {
+  position: relative;
+}
+
+.ct-line-top::before,
+.ct-line-bottom::after,
+.ct-rule-y::before,
+.ct-rule-y::after {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 4px;
+  content: "";
+  pointer-events: none;
+  opacity: 0.48;
+  background:
+    linear-gradient(91deg, transparent 0 1%, var(--ui-line) 2% 31%, transparent 31.5% 33%, var(--ui-line) 34% 72%, transparent 72.5% 74%, var(--ui-line) 75% 98%, transparent 99%) 0 0 / 100% 1px no-repeat,
+    linear-gradient(89.7deg, transparent 0 3%, var(--ui-line) 4% 46%, transparent 46.5% 48%, var(--ui-line) 49% 86%, transparent 87% 89%, var(--ui-line) 90% 97%, transparent 98%) 0 2px / 100% 1px no-repeat;
+}
+
+.ct-line-top::before,
+.ct-rule-y::before {
+  top: 0;
+  transform: rotate(-0.12deg);
+}
+
+.ct-line-bottom::after,
+.ct-rule-y::after {
+  bottom: 0;
+  transform: rotate(0.1deg);
 }
 
 .mobile-drawer-tab {
@@ -98,6 +132,18 @@
     animation: none;
     background-position: 50% 0;
     opacity: 0.42;
+  }
+}
+
+@media (min-width: 640px) {
+  .notification-control > .ui-card,
+  .sidebar-approval-control > .ui-card {
+    top: auto !important;
+    bottom: 0;
+    min-height: min(22rem, calc(100dvh - 1rem));
+    max-height: calc(100dvh - 1rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }
 
@@ -469,7 +515,9 @@ html {
 body {
   min-height: 100vh;
   margin: 0;
-  background: var(--ui-canvas);
+  background-color: var(--ui-canvas);
+  background-image: radial-gradient(ellipse at center, transparent 52%, color-mix(in srgb, var(--ui-ink) 2%, transparent) 100%);
+  background-attachment: fixed;
   color: var(--ui-ink);
   font-family: var(--ui-font-sans);
   position: relative;
@@ -478,12 +526,22 @@ body {
 
 body::before {
   position: fixed;
+  z-index: 9999;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  opacity: 0.12;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 128 128' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.62'/%3E%3C/svg%3E");
+  background-size: 112px 112px;
+}
+
+body::after {
+  position: fixed;
   z-index: -1;
   inset: 0;
   pointer-events: none;
   content: "";
-  opacity: 0.025;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+  background: radial-gradient(ellipse at 50% 46%, transparent 58%, color-mix(in srgb, black 10%, transparent));
 }
 
 .ui-card {

@@ -36,9 +36,10 @@ export default async function FamiliesPage({ params }: { params: Promise<{ schoo
   if (!school || !membership) notFound();
 
   const peopleById = new Map((people ?? []).map((person) => [person.id, person]));
-  const studentCount = (studentLinks ?? []).reduce<Record<string, number>>((counts, link) => {
-    counts[link.billing_account_id] = (counts[link.billing_account_id] ?? 0) + 1;
-    return counts;
+  const studentsByAccount = (studentLinks ?? []).reduce<Record<string, Array<{ id: string; name: string }>>>((grouped, link) => {
+    const student = peopleById.get(link.student_id);
+    if (student) (grouped[link.billing_account_id] ??= []).push({ id: student.id, name: displayName(student) });
+    return grouped;
   }, {});
   const activeInvoiceByAccount = new Map<string, (typeof invoices)[number]>();
   for (const invoice of invoices) {
@@ -56,7 +57,8 @@ export default async function FamiliesPage({ params }: { params: Promise<{ schoo
       status: account.status,
       contactName: contact ? displayName(contact) : "No payer assigned",
       contactDetail: contact?.email || contact?.phone || "No contact details",
-      studentCount: studentCount[account.id] ?? 0,
+      studentCount: studentsByAccount[account.id]?.length ?? 0,
+      students: (studentsByAccount[account.id] ?? []).sort((a, b) => a.name.localeCompare(b.name)),
       hasPaymentMethod: accountsWithPaymentMethods.has(account.id),
       autoChargeActive: accountsWithAutoCharge.has(account.id),
       invoice: invoice ? {

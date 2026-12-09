@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { MdArrowBack, MdArrowForward } from "react-icons/md";
 
 export function ChoiceCarousel({ label, selectedValue, children }: { label: string; selectedValue: string; children: ReactNode }) {
   const rail = useRef<HTMLDivElement>(null);
@@ -23,8 +24,8 @@ export function ChoiceCarousel({ label, selectedValue, children }: { label: stri
     <div className="mb-4 flex items-center justify-between gap-4">
       <p className="text-xs text-muted">Scroll or use the arrows to explore.</p>
       <div className="flex gap-2">
-        <button type="button" onClick={() => move(-1)} aria-label={`Show previous ${label.toLowerCase()}`} className="grid h-9 w-9 place-items-center rounded-full bg-surface text-lg text-muted transition hover:bg-brand/10 hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">←</button>
-        <button type="button" onClick={() => move(1)} aria-label={`Show next ${label.toLowerCase()}`} className="grid h-9 w-9 place-items-center rounded-full bg-surface text-lg text-muted transition hover:bg-brand/10 hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">→</button>
+        <button type="button" onClick={() => move(-1)} aria-label={`Show previous ${label.toLowerCase()}`} className="grid size-9 place-items-center rounded-full bg-surface text-muted transition hover:bg-brand/10 hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><MdArrowBack aria-hidden="true" className="block size-5" /></button>
+        <button type="button" onClick={() => move(1)} aria-label={`Show next ${label.toLowerCase()}`} className="grid size-9 place-items-center rounded-full bg-surface text-muted transition hover:bg-brand/10 hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><MdArrowForward aria-hidden="true" className="block size-5" /></button>
       </div>
     </div>
     <div ref={rail} className="flex w-full max-w-full snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-4 [scrollbar-width:thin]">{children}</div>

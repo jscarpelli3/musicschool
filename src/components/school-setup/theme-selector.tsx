@@ -40,7 +40,7 @@ export function ThemeSelector({
                 }}
                 className="peer sr-only"
               />
-              <span className="block rounded-md border border-line bg-canvas p-4 text-ink transition peer-checked:border-brand peer-checked:bg-brand/10 peer-checked:shadow-[inset_0_0_0_1px_var(--ui-brand)] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-brand">
+              <span className="block rounded-card border border-line bg-canvas p-4 text-ink transition peer-checked:border-brand peer-checked:bg-brand/10 peer-checked:shadow-[inset_0_0_0_1px_var(--ui-brand)] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-brand">
                 <span className="flex items-center gap-4" aria-hidden="true">
                   <Image src={SCHOOL_THEME_ICON} alt="" width={52} height={52} className="h-13 w-13 shrink-0" />
                   <span className="flex flex-1 gap-1">

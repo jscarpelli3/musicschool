@@ -450,8 +450,9 @@ export function OwnerPlanner({
       ? key(weekDates(anchor)[0]) === key(weekDates(todayAnchor)[0])
       : anchor.getFullYear() === todayAnchor.getFullYear() && anchor.getMonth() === todayAnchor.getMonth();
 
+  const lessonFinderAction = lessonCreationOptions ? <LessonOpeningFinder size={finderSize} options={lessonCreationOptions} timeZone={timezone} onChoose={(opening) => { setCreatingLesson(false); setCreationSlot({ ...opening, minutes: timeMinutes(opening.time) }); }} onManualAdd={() => { setCreatingLesson(false); setCreationSlot({ dateKey: lessonCreationOptions.today, time: "", teacherId: "", minutes: 0 }); }} onBrowseSchedule={() => { setCreatingLesson(true); if (view === "month") setView(window.matchMedia("(max-width: 639px)").matches ? "day" : "week"); requestAnimationFrame(() => document.getElementById("school-calendar")?.scrollIntoView({ behavior: "smooth", block: "start" })); }} /> : null;
   const quickActions=lessonCreationOptions&&showLessonFinder?<div className={`items-stretch gap-2 sm:gap-4 ${quickActionsTargetId?"grid grid-cols-2 md:grid-cols-4":addFamilyAction?"mb-10 grid grid-cols-2 md:grid-cols-4":"mb-10 flex justify-center"}`}>
-      <div className={addFamilyAction ? "" : finderSize === "detail" ? "w-[min(22rem,100%)]" : "w-[min(34rem,100%)]"}><LessonOpeningFinder size={finderSize} options={lessonCreationOptions} timeZone={timezone} onChoose={(opening) => { setCreatingLesson(false); setCreationSlot({ ...opening, minutes: timeMinutes(opening.time) }); }} onManualAdd={() => { setCreatingLesson(false); setCreationSlot({ dateKey: lessonCreationOptions.today, time: "", teacherId: "", minutes: 0 }); }} onBrowseSchedule={() => { setCreatingLesson(true); if (view === "month") setView(window.matchMedia("(max-width: 639px)").matches ? "day" : "week"); requestAnimationFrame(() => document.getElementById("school-calendar")?.scrollIntoView({ behavior: "smooth", block: "start" })); }} /></div>
+      {addFamilyAction ? lessonFinderAction : <div className={finderSize === "detail" ? "w-[min(22rem,100%)]" : "w-[min(34rem,100%)]"}>{lessonFinderAction}</div>}
       {addFamilyAction ? <AddFamilyDialog action={addFamilyAction} triggerLabel="Add student" largeKind="student" existingPayers={existingPayers} unconnectedStudents={unconnectedStudents} /> : null}
       {addFamilyAction ? <AddFamilyDialog action={addFamilyAction} triggerLabel="Add payer" largeKind="payer" existingPayers={existingPayers} unconnectedStudents={unconnectedStudents} /> : null}
       {addFamilyAction ? <PrepareInvoiceLauncher schoolId={schoolId} payers={invoicePayers} variant="dashboard" /> : null}
@@ -490,7 +491,7 @@ export function OwnerPlanner({
       </div>
 
       <div className="mx-4 grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 pb-3 sm:mx-7 sm:grid-cols-[1fr_auto_1fr] sm:pb-2">
-        <div className="min-w-0">{showTeacherFilter && !soloTeaching ? <div className="flex max-w-96 items-center gap-2">
+        <div className="min-w-0">{showTeacherFilter && !soloTeaching ? <div className="flex max-w-xl items-center gap-2">
           <label className="min-w-0 flex-1">
             <span className="sr-only">Calendar teacher display</span>
             <AppSelect aria-label="Calendar teacher display" value={teacherId} onChange={(event) => setTeacherId(event.target.value)} className="planner-teacher-select h-9 w-full rounded-control px-3 text-sm font-medium text-ink outline-none ring-1 ring-line/60 transition focus:ring-brand">
@@ -529,6 +530,7 @@ export function OwnerPlanner({
               <span className="planner-column-switch-label" aria-hidden="true">{expandedWeek ? "Expanded" : "Compact"}</span>
             </button>
           ) : null}
+          {expandedWeek && view === "week" && visibleTeachers.length > 0 ? <span className="min-w-0 text-[11px] italic leading-4 text-muted">{visibleTeachers.length === 1 ? "Wider days; scroll across the week." : "Full teacher columns; scroll across the week."}</span> : null}
         </div> : null}</div>
         <div className="text-center">{!showingCurrentPeriod ? <button type="button" onClick={() => setAnchorKey(initialDate)} className="text-xs text-brand hover:text-brand-hover">
           {view === "day" ? "Jump back to today" : view === "week" ? "Jump back to this week" : "Jump back to this month"}
@@ -564,10 +566,6 @@ export function OwnerPlanner({
         <div role="status" className="flex items-center justify-between gap-5 border-b border-brand bg-[color-mix(in_srgb,var(--ui-brand)_9%,transparent)] px-4 py-3 text-sm">
           <span><strong className="text-brand">Reschedule mode.</strong> Drag {studentNames[rescheduleLesson.student_id] ?? "this lesson"} to a new time.</span>
           <button type="button" onClick={cancelReschedule} className="text-action shrink-0 text-muted hover:text-ink">Cancel</button>
-        </div>
-      ) : expandedWeek && view === "week" ? (
-        <div role="status" className="border-b border-line px-4 py-3 text-sm text-muted">
-          <strong className="text-ink">Expanded week.</strong> {visibleTeachers.length === 1 ? "Each day is widened so lesson blocks are easier to read." : "Every teacher has a full column for each day."} Scroll horizontally to move across the week.
         </div>
       ) : null}
 
@@ -1294,7 +1292,7 @@ function LessonSheet({
           onChange={onPermissionChange}
         />
 
-        {canMarkReschedule && lesson.status === "scheduled" && new Date(lesson.ends_at).getTime() <= currentTimeMs ? <section className="rounded-card bg-surface-raised p-5"><LessonOutcomeForm action={(outcome, notes) => recordTeacherLessonOutcome(schoolId, lesson.id, outcome, notes)} /></section> : null}
+        {canMarkReschedule && lesson.status === "scheduled" && new Date(lesson.ends_at).getTime() <= currentTimeMs ? <section className="rounded-card bg-surface-raised p-5"><LessonOutcomeForm action={(outcome, staffNotes, familyNotes) => recordTeacherLessonOutcome(schoolId, lesson.id, outcome, staffNotes, familyNotes)} /></section> : null}
 
         {canReschedule && lesson.status === "scheduled" ? (
           <section className="rounded-card bg-surface-raised p-5">

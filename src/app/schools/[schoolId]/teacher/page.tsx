@@ -77,6 +77,7 @@ export default async function TeacherPage({ params }: { params: Promise<{ school
               <p className="text-sm text-muted">{place?.name ?? "Place not assigned"}{place?.details ? ` · ${place.details}` : ""}</p>
               {place?.kind === "student_home" ? <ServiceAddressReveal action={revealAssignedLessonAddress.bind(null, schoolId, lesson.id)} /> : null}
               {lesson.staff_notes ? <p className="mt-4 border-l border-line pl-4 text-sm leading-6">{lesson.staff_notes}</p> : null}
+              {lesson.family_notes ? <div className="mt-4 border-l border-brand pl-4"><p className="text-xs text-brand">Shared with the family</p><p className="mt-1 text-sm leading-6">{lesson.family_notes}</p></div> : null}
               {lesson.status === "scheduled" && new Date(lesson.starts_at).getTime() > nowMs ? <TeacherRescheduleControls canSelfReschedule={teacherSettings.scheduling_authority === "manage_assigned_lessons"} earliestLocal={earliestLocal} rescheduleAction={rescheduleTeacherLesson.bind(null, schoolId, lesson.id)} /> : null}
               {lesson.status === "scheduled" && new Date(lesson.starts_at).getTime() > nowMs ? <TeacherCancellationReport action={reportTeacherCancellation.bind(null, schoolId, lesson.id)} /> : null}
               {canLog ? <LessonOutcomeForm action={recordTeacherLessonOutcome.bind(null, schoolId, lesson.id)} /> : null}

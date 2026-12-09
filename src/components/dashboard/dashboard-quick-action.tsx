@@ -1,6 +1,11 @@
+import type { CSSProperties } from "react";
 import type { IconType } from "react-icons";
 
-export const dashboardQuickActionClass = "flex h-full min-h-28 w-full flex-col items-center justify-center rounded-card border border-transparent bg-surface-raised/55 px-3 py-3 text-center shadow-[var(--ui-shadow-soft)] transition duration-200 hover:-translate-y-1 hover:border-brand/50 hover:bg-surface-raised hover:text-brand hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-40 sm:px-6 sm:py-7 sm:hover:scale-[1.025]";
+export const dashboardQuickActionClass = "flex h-full min-h-28 w-full flex-col items-center justify-center rounded-card border px-3 py-3 text-center shadow-[var(--ui-shadow-soft)] transition duration-200 hover:-translate-y-1 hover:brightness-110 hover:text-brand hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-40 sm:px-6 sm:py-7 sm:hover:scale-[1.025]";
+export const dashboardQuickActionStyle: CSSProperties = {
+  background: "color-mix(in srgb, var(--ui-ink) 18%, var(--ui-surface-raised))",
+  borderColor: "color-mix(in srgb, var(--ui-line) 82%, var(--ui-ink))",
+};
 
 export function DashboardQuickActionContent({ icon: Icon, title, description }: { icon: IconType; title: string; description: string }) {
   return <>

@@ -27,6 +27,7 @@ export type TeacherCalendarData = {
     notes: string | null;
     outcome: string | null;
     staff_notes: string | null;
+    family_notes: string | null;
     reschedule_allowed: boolean;
     reschedule_blocked_reason: string | null;
     reschedule_reason_code: string | null;
@@ -69,7 +70,7 @@ export async function loadTeacherCalendar(
 ): Promise<TeacherCalendarData> {
   let lessonQuery = supabase
     .from("lesson_events")
-    .select("id, student_id, product_id, instrument_id, place_id, starts_at, ends_at, status, cancellation_timing, notes, outcome, staff_notes, reschedule_allowed, reschedule_blocked_reason, reschedule_reason_code, reschedule_reason_detail")
+    .select("id, student_id, product_id, instrument_id, place_id, starts_at, ends_at, status, cancellation_timing, notes, outcome, staff_notes, family_notes, reschedule_allowed, reschedule_blocked_reason, reschedule_reason_code, reschedule_reason_detail")
     .eq("school_id", schoolId)
     .eq("teacher_id", teacherId);
   if (options.rangeStart) lessonQuery = lessonQuery.gte("starts_at", options.rangeStart);

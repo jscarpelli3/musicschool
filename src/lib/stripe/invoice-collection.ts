@@ -143,6 +143,55 @@ export async function collectApprovedInvoice(input: Parameters<typeof prepareExa
   }
 }
 
+export type PreparedAutomaticInvoiceCharge = {
+  payment_attempt_id: string;
+  school_id: string;
+  billing_account_id: string;
+  billing_period_id: string;
+  amount_cents: number;
+  currency: string;
+  stripe_account: string;
+  stripe_customer: string;
+  stripe_payment_method: string;
+  idempotency_key: string;
+};
+
+/**
+ * Submits a charge that the database already reserved after atomically
+ * revalidating the standing mandate, statement fingerprint, delivered notice,
+ * waiting period, saved-method consent, and monthly cap.
+ */
+export async function collectAutomaticallyAuthorizedInvoice(prepared: PreparedAutomaticInvoiceCharge) {
+  const stripe = getStripe();
+  try {
+    const intent = await stripe.paymentIntents.create({
+      amount: prepared.amount_cents,
+      currency: prepared.currency.toLowerCase(),
+      customer: prepared.stripe_customer,
+      payment_method: prepared.stripe_payment_method,
+      confirm: true,
+      off_session: true,
+      metadata: {
+        payment_attempt_id: prepared.payment_attempt_id,
+        school_id: prepared.school_id,
+        billing_account_id: prepared.billing_account_id,
+        billing_period_id: prepared.billing_period_id,
+        collection_authority: "automatic_mandate",
+      },
+    }, { stripeAccount: prepared.stripe_account, idempotencyKey: prepared.idempotency_key });
+    await applyPaymentIntent(prepared.payment_attempt_id, prepared.stripe_account, intent, null);
+    return { status: paymentIntentState(intent.status) };
+  } catch (error) {
+    const intent = error && typeof error === "object" && "payment_intent" in error
+      ? (error as { payment_intent?: Stripe.PaymentIntent }).payment_intent : undefined;
+    if (intent) {
+      await applyPaymentIntent(prepared.payment_attempt_id, prepared.stripe_account, intent, null);
+      return { status: paymentIntentState(intent.status) };
+    }
+    throw new Error("Stripe may have received the automatic charge, but its outcome could not be confirmed. Do not retry; reconciliation is required.");
+  }
+}
+
 export async function reconcileInvoicePaymentIntent(paymentIntentId: string, stripeAccount: string, providerEventId: string | null, authoritative = Boolean(providerEventId)) {
   const stripe = getStripe();
   const intent = await stripe.paymentIntents.retrieve(paymentIntentId, { expand: ["latest_charge"] }, { stripeAccount });

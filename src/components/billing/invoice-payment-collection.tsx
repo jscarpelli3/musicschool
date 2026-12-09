@@ -17,7 +17,7 @@ function localDateInputValue(date=new Date()) {
   return offsetDate.toISOString().slice(0,10);
 }
 
-export function InvoicePaymentCollection({ schoolId, billingAccountId, billingPeriodId, amount, amountCents, currency, hasPaymentMethod, initialStatus, initialAttempt, initialSettlements=[], initialOutstandingCents=amountCents, stripePayments=[], stripeRefunds=[], collectionMethod="stripe_or_outside", hasLocalOfferingLines=false }: {
+export function InvoicePaymentCollection({ schoolId, billingAccountId, billingPeriodId, amount, amountCents, currency, hasPaymentMethod, initialStatus, initialAttempt, initialSettlements=[], initialOutstandingCents=amountCents, stripePayments=[], stripeRefunds=[], collectionMethod="stripe_or_outside", hasLocalOfferingLines=false, automaticPayment=false }: {
   schoolId: string;
   billingAccountId: string;
   billingPeriodId: string;
@@ -33,6 +33,7 @@ export function InvoicePaymentCollection({ schoolId, billingAccountId, billingPe
   stripeRefunds?: Array<{id:string;paymentAttemptId:string;amountCents:number;status:string;reason:string|null;createdAt:string}>;
   collectionMethod?: "stripe_or_outside"|"outside_only";
   hasLocalOfferingLines?: boolean;
+  automaticPayment?: boolean;
 }) {
   const router = useRouter();
   const [status, setStatus] = useState(initialStatus);
@@ -139,13 +140,14 @@ export function InvoicePaymentCollection({ schoolId, billingAccountId, billingPe
     : active ? "Payment submitted — awaiting confirmation"
       : failed ? "Payment failed — ready to retry"
         : hostedLinkOpen ? "One-time payment link ready"
-        : "Approved — ready to collect";
+        : automaticPayment ? "Automatic payment authorized" : "Approved — ready to collect";
   const detail = status === "paid" ? hasWriteOff ? "The invoice is closed, but the written-off amount is not recorded as money received." : hasOutsidePayment ? "The owner recorded money received outside Common Time. The audit history below shows how and when." : "Stripe confirmed this payment. No further collection action is needed."
     : outsideOnly ? "This invoice was explicitly set to be resolved outside Stripe. Record the money when it is received, or write off the balance."
     : hasOutsideResolution ? "A partial payment or write-off is recorded below. Finish the remaining balance outside Stripe, write it off, or reverse the entry before starting a full Stripe collection."
     : active ? `Stripe is processing ${amount}. Do not submit another charge while confirmation is pending.`
       : failed ? `The prior attempt did not collect ${amount}. Confirm the payer’s card details, send a fresh one-time link, or record another payment method below. Never retry until the payer expects another attempt.`
         : hostedLinkOpen ? `A secure payment page is ready for ${amount}. No payment has been submitted yet.`
+        : automaticPayment ? `The payer authorized automatic payment. Common Time will submit ${amount} only after the itemized notice and agreed waiting period.`
         : `The payer approved this exact ${amount} invoice. Choose the saved card or send a one-time Stripe payment link.`;
 
   return <section className="mt-6 rounded-card border border-brand/30 bg-brand/5 p-4 sm:p-6">
@@ -157,7 +159,7 @@ export function InvoicePaymentCollection({ schoolId, billingAccountId, billingPe
         <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">{detail}</p>
         {hasLocalOfferingLines ? <p className="mt-4 rounded-control border border-brand/30 bg-surface-raised p-3 text-xs leading-5 text-muted"><strong className="text-ink">Includes a locally managed offering.</strong> If Stripe collects this invoice, it processes the complete invoice total as one payment. Common Time retains the offering details and payment breakdown; the offering is not converted into a Stripe catalog product.</p> : null}
 
-        {status !== "paid" && !active && !outsideOnly ? <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        {status !== "paid" && !active && !outsideOnly && !automaticPayment ? <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <div className="rounded-control bg-surface-raised p-4">
             <p className="text-sm font-medium">Charge the saved card</p>
             <p className="mt-2 text-xs leading-5 text-muted">Uses the family’s authorized default payment method.</p>

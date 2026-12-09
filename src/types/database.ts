@@ -39,6 +39,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      automatic_payment_authorization_requests: {
+        Row: {
+          billing_account_id: string
+          cancelled_at: string | null
+          completed_at: string | null
+          created_at: string
+          created_by: string
+          expires_at: string
+          id: string
+          school_id: string
+          status: string
+          token_hash: string
+        }
+        Insert: {
+          billing_account_id: string
+          cancelled_at?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by: string
+          expires_at: string
+          id?: string
+          school_id: string
+          status?: string
+          token_hash: string
+        }
+        Update: {
+          billing_account_id?: string
+          cancelled_at?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          id?: string
+          school_id?: string
+          status?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automatic_payment_authorizati_school_id_billing_account_id_fkey"
+            columns: ["school_id", "billing_account_id"]
+            isOneToOne: false
+            referencedRelation: "billing_accounts"
+            referencedColumns: ["school_id", "id"]
+          },
+          {
+            foreignKeyName: "automatic_payment_authorization_requests_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_log: {
         Row: {
           action: string
@@ -528,7 +582,8 @@ export type Database = {
           revoked_at: string | null
           school_id: string
           scope: string
-          source_approval_request_id: string
+          source_approval_request_id: string | null
+          source_authorization_request_id: string | null
           status: string
           superseded_at: string | null
           terms_sha256: string
@@ -550,7 +605,8 @@ export type Database = {
           revoked_at?: string | null
           school_id: string
           scope?: string
-          source_approval_request_id: string
+          source_approval_request_id?: string | null
+          source_authorization_request_id?: string | null
           status?: string
           superseded_at?: string | null
           terms_sha256: string
@@ -572,7 +628,8 @@ export type Database = {
           revoked_at?: string | null
           school_id?: string
           scope?: string
-          source_approval_request_id?: string
+          source_approval_request_id?: string | null
+          source_authorization_request_id?: string | null
           status?: string
           superseded_at?: string | null
           terms_sha256?: string
@@ -600,6 +657,13 @@ export type Database = {
             columns: ["school_id", "source_approval_request_id"]
             isOneToOne: false
             referencedRelation: "billing_approval_requests"
+            referencedColumns: ["school_id", "id"]
+          },
+          {
+            foreignKeyName: "billing_collection_mandates_source_authorization_fkey"
+            columns: ["school_id", "source_authorization_request_id"]
+            isOneToOne: false
+            referencedRelation: "automatic_payment_authorization_requests"
             referencedColumns: ["school_id", "id"]
           },
         ]
@@ -2060,6 +2124,7 @@ export type Database = {
           created_by: string
           ends_at: string
           exception_reason: string | null
+          family_notes: string | null
           id: string
           instrument_id: string | null
           is_series_exception: boolean
@@ -2092,6 +2157,7 @@ export type Database = {
           created_by: string
           ends_at: string
           exception_reason?: string | null
+          family_notes?: string | null
           id?: string
           instrument_id?: string | null
           is_series_exception?: boolean
@@ -2124,6 +2190,7 @@ export type Database = {
           created_by?: string
           ends_at?: string
           exception_reason?: string | null
+          family_notes?: string | null
           id?: string
           instrument_id?: string | null
           is_series_exception?: boolean
@@ -3266,10 +3333,11 @@ export type Database = {
         Row: {
           amount_cents: number
           approval_request_id: string | null
+          collection_mandate_id: string | null
           billing_account_id: string
           billing_period_id: string
           created_at: string
-          created_by: string
+          created_by: string | null
           currency: string
           failed_at: string | null
           failure_code: string | null
@@ -3291,10 +3359,11 @@ export type Database = {
         Insert: {
           amount_cents: number
           approval_request_id?: string | null
+          collection_mandate_id?: string | null
           billing_account_id: string
           billing_period_id: string
           created_at?: string
-          created_by: string
+          created_by?: string | null
           currency: string
           failed_at?: string | null
           failure_code?: string | null
@@ -3316,10 +3385,11 @@ export type Database = {
         Update: {
           amount_cents?: number
           approval_request_id?: string | null
+          collection_mandate_id?: string | null
           billing_account_id?: string
           billing_period_id?: string
           created_at?: string
-          created_by?: string
+          created_by?: string | null
           currency?: string
           failed_at?: string | null
           failure_code?: string | null
@@ -3351,6 +3421,13 @@ export type Database = {
             columns: ["school_id", "approval_request_id"]
             isOneToOne: false
             referencedRelation: "billing_approval_requests"
+            referencedColumns: ["school_id", "id"]
+          },
+          {
+            foreignKeyName: "payment_attempts_collection_mandate_fkey"
+            columns: ["school_id", "collection_mandate_id"]
+            isOneToOne: false
+            referencedRelation: "billing_collection_mandates"
             referencedColumns: ["school_id", "id"]
           },
           {
@@ -5362,6 +5439,15 @@ export type Database = {
       }
     }
     Functions: {
+      accept_automatic_payment_authorization: {
+        Args: {
+          p_advance_notice_days: number
+          p_evidence?: Json
+          p_monthly_cap_cents: number | null
+          raw_token: string
+        }
+        Returns: string
+      }
       activate_my_teacher_memberships: { Args: never; Returns: number }
       add_billing_adjustment: {
         Args: {
@@ -5438,6 +5524,49 @@ export type Database = {
           reply_to_email: string
           school_id: string
           school_name: string
+        }[]
+      }
+      list_automatic_statement_notice_candidates: {
+        Args: { p_limit?: number }
+        Returns: {
+          amount_cents: number
+          billing_account_id: string
+          billing_period_id: string
+          currency: string
+          notice_days: number
+          period_label: string
+          reply_to_email: string | null
+          school_id: string
+          school_name: string
+        }[]
+      }
+      prepare_automatic_billing_statement_notice: {
+        Args: {
+          p_body_sha256: string
+          p_billing_period_id: string
+          p_from_address: string
+          p_school_id: string
+          p_subject: string
+        }
+        Returns: {
+          idempotency_key: string
+          notice_delivery_id: string
+          recipient_email: string
+        }[]
+      }
+      claim_due_automatic_invoice_collections: {
+        Args: { p_livemode: boolean; p_limit?: number }
+        Returns: {
+          amount_cents: number
+          billing_account_id: string
+          billing_period_id: string
+          currency: string
+          idempotency_key: string
+          payment_attempt_id: string
+          school_id: string
+          stripe_account: string
+          stripe_customer: string
+          stripe_payment_method: string
         }[]
       }
       prepare_billing_approval_reminder: {
@@ -5938,6 +6067,22 @@ export type Database = {
           school_name: string
         }[]
       }
+      get_automatic_payment_authorization: {
+        Args: { raw_token: string }
+        Returns: {
+          active_mandate_id: string | null
+          advance_notice_days: number | null
+          billing_account_name: string
+          currency: string
+          eligible: boolean
+          expires_at: string
+          monthly_cap_cents: number | null
+          payment_method_label: string | null
+          payment_method_last_four: string | null
+          reason: string | null
+          school_name: string
+        }[]
+      }
       get_billing_approval: {
         Args: { raw_token: string }
         Returns: {
@@ -6001,6 +6146,22 @@ export type Database = {
           school_name: string
         }[]
       }
+      get_client_portal_family_information: {
+        Args: never
+        Returns: {
+          billing_account_id: string
+          billing_account_name: string
+          payer_email: string
+          payer_name: string
+          payer_phone: string | null
+          school_id: string
+          school_name: string
+          student_email: string | null
+          student_id: string | null
+          student_name: string | null
+          student_phone: string | null
+        }[]
+      }
       get_client_portal_lessons: {
         Args: never
         Returns: {
@@ -6023,6 +6184,22 @@ export type Database = {
           starts_at: string
           student_id: string
           student_name: string
+          teacher_name: string
+        }[]
+      }
+      get_client_portal_lesson_notes: {
+        Args: never
+        Returns: {
+          family_notes: string
+          lesson_id: string
+        }[]
+      }
+      get_client_portal_reschedule_slots: {
+        Args: { p_lesson_event_id: string }
+        Returns: {
+          ends_at: string
+          starts_at: string
+          teacher_id: string
           teacher_name: string
         }[]
       }
@@ -6100,7 +6277,10 @@ export type Database = {
         }
         Returns: string
       }
-      is_school_member: { Args: { target_school_id: string }; Returns: boolean }
+      is_school_member: {
+        Args: { target_school_id: string }
+        Returns: boolean
+      }
       lock_family_billing_period: {
         Args: { p_billing_period_id: string; p_school_id: string }
         Returns: string
@@ -6281,6 +6461,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      record_lesson_outcome_with_notes: {
+        Args: {
+          p_family_notes?: string
+          p_lesson_event_id: string
+          p_outcome: string
+          p_school_id: string
+          p_staff_notes?: string
+        }
+        Returns: undefined
+      }
       record_lesson_request_email_submission: {
         Args: {
           p_delivery_id: string
@@ -6413,6 +6603,14 @@ export type Database = {
         }
         Returns: Json
       }
+      reschedule_client_portal_lesson_to_open_slot: {
+        Args: {
+          p_lesson_event_id: string
+          p_starts_at: string
+          p_teacher_id: string
+        }
+        Returns: Json
+      }
       resolve_owner_lesson_change_request: {
         Args: {
           p_adjustment_amount_cents: number
@@ -6476,6 +6674,20 @@ export type Database = {
       mark_billing_statement_notice_reconciliation_required: {
         Args: { p_delivery_id: string }
         Returns: undefined
+      }
+      record_platform_incident: {
+        Args: {
+          p_fingerprint: string
+          p_metadata?: Json
+          p_provider: string
+          p_school_id?: string | null
+          p_severity: string
+          p_source_id?: string | null
+          p_source_kind: string
+          p_summary: string
+          p_title: string
+        }
+        Returns: string
       }
       revise_submitted_billing_period: {
         Args: { p_billing_period_id: string; p_school_id: string }
@@ -6617,20 +6829,54 @@ export type Database = {
         }
         Returns: Json
       }
+      submit_client_lesson_change_request_with_note: {
+        Args: {
+          p_lesson_event_id: string
+          p_request_note?: string
+          p_request_type: string
+          p_requested_resolution: string
+        }
+        Returns: Json
+      }
+      submit_client_lesson_change_without_policy: {
+        Args: {
+          p_lesson_event_id: string
+          p_request_type: string
+          p_requested_resolution: string
+        }
+        Returns: Json
+      }
       submit_assigned_teacher_cancellation: {
-        Args: { p_lesson_event_id: string; p_request_note?: string; p_school_id: string }
+        Args: {
+          p_lesson_event_id: string
+          p_request_note?: string
+          p_school_id: string
+        }
         Returns: Json
       }
       get_my_school_capabilities: {
         Args: { p_school_id: string }
         Returns: string[]
       }
+      get_owner_portal_reschedule_slots: {
+        Args: { p_lesson_event_id: string; p_school_id: string }
+        Returns: {
+          ends_at: string
+          starts_at: string
+          teacher_id: string
+          teacher_name: string
+        }[]
+      }
       has_school_capability: {
         Args: { p_capability: string; p_school_id: string }
         Returns: boolean
       }
       submit_school_cancellation: {
-        Args: { p_lesson_event_id: string; p_request_note: string; p_school_id: string }
+        Args: {
+          p_lesson_event_id: string
+          p_request_note: string
+          p_school_id: string
+        }
         Returns: Json
       }
       sync_cancellation_policy_outcomes_from_rules: {
@@ -6645,6 +6891,18 @@ export type Database = {
         Args: {
           p_billing_account_id: string
           p_email: string
+          p_school_id: string
+        }
+        Returns: number
+      }
+      update_payer_record: {
+        Args: {
+          p_account_name: string
+          p_billing_account_id: string
+          p_email: string
+          p_first_name: string
+          p_last_name: string
+          p_phone: string
           p_school_id: string
         }
         Returns: number
@@ -6694,8 +6952,7 @@ export type Tables<
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
@@ -6719,8 +6976,7 @@ export type TablesInsert<
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
@@ -6744,8 +7000,7 @@ export type TablesUpdate<
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema["Enums"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
   EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }

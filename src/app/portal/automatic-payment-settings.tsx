@@ -14,6 +14,7 @@ type AutomaticPaymentSettingsProps = {
   monthlyCapCents: number | null;
   advanceNoticeDays: number;
   acceptedAt: string;
+  readOnly?: boolean;
 };
 
 export function AutomaticPaymentSettings(props: AutomaticPaymentSettingsProps) {
@@ -33,7 +34,7 @@ export function AutomaticPaymentSettings(props: AutomaticPaymentSettingsProps) {
       <div className="rounded-control bg-surface p-4"><dt className="text-xs text-muted">Accepted</dt><dd className="mt-1">{new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(new Date(props.acceptedAt))}</dd></div>
     </dl>
     <p className="mt-5 text-xs leading-5 text-muted">Stopping automatic payment takes effect before any new charge attempt. It does not remove the saved card or change statements already paid.</p>
-    <div className="mt-5">
+    {!props.readOnly ? <div className="mt-5">
       <HoldToConfirm
         action={() => revokePortalAutoChargeMandate(props.schoolId, props.billingAccountId)}
         idleLabel="Hold to stop automatic payment"
@@ -42,6 +43,6 @@ export function AutomaticPaymentSettings(props: AutomaticPaymentSettingsProps) {
         successLabel="Automatic payment stopped"
         refreshOnSuccess
       />
-    </div>
+    </div> : null}
   </section>;
 }

@@ -244,7 +244,7 @@ export function NewLessonForm({
       <div className="md:col-span-2">
         <label><span className="text-xs text-muted">Instrument</span><AppSelect required name="instrument_id" value={instrumentId} onChange={(event) => setInstrumentId(event.target.value)} className={field}><option value="" disabled>{availableInstruments.length ? "Select an instrument" : "No instruments yet"}</option>{availableInstruments.map((instrument) => <option key={instrument.id} value={instrument.id}>{instrument.label}{teacherId && teacherInstrumentIds.includes(instrument.id) ? " · taught by selected teacher" : ""}</option>)}</AppSelect></label>
         <button type="button" onClick={() => { setShowNewInstrument((current) => !current); setInstrumentMessage(""); }} className="mt-2 text-xs text-brand hover:text-brand-hover">{showNewInstrument ? "Cancel" : "+ Add an instrument"}</button>
-        {showNewInstrument ? <div className="mt-4 rounded-md bg-surface-raised p-4">
+        {showNewInstrument ? <div className="mt-4 rounded-card bg-surface-raised p-4">
           <p className="text-sm font-medium">New instrument</p>
           <label className="mt-3 block"><span className="text-xs text-muted">Instrument name</span><input value={instrumentName} onChange={(event) => setInstrumentName(event.target.value)} maxLength={80} className={field} placeholder="Piano" /></label>
           {instrumentMessage ? <p role="status" className="mt-3 text-xs text-danger">{instrumentMessage}</p> : null}
@@ -261,7 +261,7 @@ export function NewLessonForm({
               setShowNewInstrument(false);
               window.dispatchEvent(new CustomEvent("common-time:toast", { detail: { title: "Instrument added", message: result.message } }));
             });
-          }} className="mt-4 rounded-md bg-brand px-4 py-2 text-sm text-surface transition hover:opacity-90 disabled:opacity-50">{instrumentPending ? "Adding…" : "Add and select instrument"}</button>
+          }} className="mt-4 rounded-control bg-brand px-4 py-2 text-sm text-surface transition hover:opacity-90 disabled:opacity-50">{instrumentPending ? "Adding…" : "Add and select instrument"}</button>
         </div> : null}
         {instrumentId && teacherId && teacherInstrumentIds.length > 0 && !teacherInstrumentIds.includes(instrumentId) ? <span className="mt-2 block text-xs text-brand">This is outside the selected teacher’s listed instruments. You can still schedule the exception.</span> : null}
       </div>
@@ -283,7 +283,7 @@ export function NewLessonForm({
           {homeLocationState === "unavailable" ? <p className="text-danger">The family address could not be checked. Choose the student again or open their family record.</p> : null}
           {homeLocationState === "idle" && !studentId ? <p className="text-muted">Choose a student to check their home address.</p> : null}
         </div> : null}
-        {showNewPlace ? <div className="mt-4 rounded-md bg-surface-raised p-4">
+        {showNewPlace ? <div className="mt-4 rounded-card bg-surface-raised p-4">
           <p className="text-sm font-medium">New school room</p>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <label><span className="text-xs text-muted">Room name</span><input value={placeName} onChange={(event) => setPlaceName(event.target.value)} maxLength={120} className={field} placeholder="Studio A" /></label>
@@ -307,7 +307,7 @@ export function NewLessonForm({
               setShowNewPlace(false);
               window.dispatchEvent(new CustomEvent("common-time:toast", { detail: { title: "Place added", message: result.message } }));
             });
-          }} className="mt-4 rounded-md bg-brand px-4 py-2 text-sm text-surface transition hover:opacity-90 disabled:opacity-50">{placePending ? "Adding…" : "Add and select place"}</button>
+          }} className="mt-4 rounded-control bg-brand px-4 py-2 text-sm text-surface transition hover:opacity-90 disabled:opacity-50">{placePending ? "Adding…" : "Add and select place"}</button>
         </div> : null}
       </div>
       <label className="md:col-span-2"><span className="text-xs text-muted">Internal notes</span><textarea name="notes" maxLength={1000} rows={3} className={field} /></label>
