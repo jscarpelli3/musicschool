@@ -106,6 +106,7 @@
   .sidebar-approval-control > .ui-card {
     top: auto !important;
     bottom: 0;
+    min-height: min(22rem, calc(100dvh - 1rem));
     max-height: calc(100dvh - 1rem);
     overflow-y: auto;
     overscroll-behavior: contain;
