@@ -3,7 +3,7 @@ import { HelpModal } from "@/components/layout/help-modal";
 import { AuthenticatedSupportLink } from "@/components/layout/authenticated-support-link";
 
 export function SiteFooter() {
-  return <footer className="bg-ink text-canvas">
+  return <footer className="relative z-[60] bg-ink text-canvas">
     <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:px-8 md:grid-cols-[1fr_auto] md:items-end">
       <div>
         <p className="font-display text-2xl">Common Time</p>

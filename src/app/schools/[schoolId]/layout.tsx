@@ -66,7 +66,7 @@ export default async function SchoolLayout({ children, params }: { children: Rea
     <InstallPrompt />
     <SchoolSectionFrame schoolId={schoolId}>
     <div className="sm:pl-72">
-    <aside className="border-line bg-canvas sm:fixed sm:inset-y-0 sm:left-0 sm:z-50 sm:w-72 sm:overflow-y-auto sm:border-r sm:bg-surface/45">
+    <aside className="border-line bg-canvas sm:fixed sm:inset-y-0 sm:left-0 sm:z-50 sm:w-72 sm:overflow-visible sm:border-r sm:bg-surface/45">
     <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-5 sm:pt-7">
       <header className="relative flex items-center justify-between gap-4 border-b border-line pb-5 sm:block">
         <div className="flex min-w-0 items-center gap-4 sm:block">
