@@ -55,8 +55,10 @@ export default async function SchoolLayout({ children, params }: { children: Rea
   return <div data-school-theme={school.theme_key} data-school-font={school.font_key} className="min-h-screen overflow-x-clip bg-canvas text-ink">
     <InstallPrompt />
     <SchoolSectionFrame schoolId={schoolId}>
-    <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-8 sm:pt-10">
-      <header className="flex items-center justify-between gap-4 border-b border-line pb-5 sm:gap-6 sm:pb-7">
+    <div className="sm:pl-72">
+    <aside className="border-line bg-canvas sm:fixed sm:inset-y-0 sm:left-0 sm:z-50 sm:w-72 sm:overflow-y-auto sm:border-r sm:bg-surface/45">
+    <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-5 sm:pt-7">
+      <header className="flex items-center justify-between gap-4 border-b border-line pb-5 sm:gap-3">
         <div className="flex min-w-0 items-center gap-4 sm:gap-5">
           <span className="relative grid size-16 shrink-0 place-items-center border border-line bg-surface sm:size-20">
             {logo?.signedUrl ? <img /* eslint-disable-line @next/next/no-img-element */ src={logo.signedUrl} alt={`${school.name} logo`} className="h-full w-full object-contain p-2" /> : <span className="grid h-full w-full place-items-center text-2xl font-semibold text-brand sm:text-3xl">{school.name.slice(0,1).toUpperCase()}</span>}
@@ -70,7 +72,11 @@ export default async function SchoolLayout({ children, params }: { children: Rea
       </header>
       <SchoolManagementNav schoolId={schoolId} timeZone={school.timezone} lessonCreationOptions={lessonCreationOptions} studentIdsByFamily={studentIdsByFamily} invoicePayers={invoicePayers} capabilities={[...capabilities]} students={studentDirectory} families={familyDirectory} staff={staffDirectory} recentApprovals={approvalSummary.items.map((item) => ({ id: item.id, kind: item.kind, status: item.status, teacherId: item.teacherId, studentId: item.studentId, teacher: item.teacher, student: item.student, detail: item.kind === "schedule_proposal" ? "Schedule change" : item.requestType === "cancellation" ? "Cancellation request" : "Reschedule request" }))} finishedApprovals={approvalSummary.finishedItems.map((item) => ({ id: item.id, kind: item.kind, status: item.status, teacherId: item.teacherId, studentId: item.studentId, teacher: item.teacher, student: item.student, detail: item.kind === "schedule_proposal" ? "Schedule change" : item.requestType === "cancellation" ? "Cancellation request" : "Reschedule request" }))} approvalCount={approvalSummary.count} recentInvoices={invoiceSummary.invoices.slice(0, 5)} invoiceCount={invoiceSummary.attentionCount} />
     </div>
+    </aside>
+    <div className="min-w-0">
     {children}
+    </div>
+    </div>
     </SchoolSectionFrame>
   </div>;
 }
