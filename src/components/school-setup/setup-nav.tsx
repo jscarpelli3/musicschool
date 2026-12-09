@@ -15,7 +15,7 @@ export type SetupTab = (typeof tabs)[number]["key"];
 
 export function SetupNav({ schoolId, active }: { schoolId: string; active: SetupTab }) {
   return (
-    <nav className="ct-rule-y mt-9 max-w-full overflow-x-auto py-3" aria-label="School setup sections">
+    <nav className="ct-rule-y mt-9 max-w-full overflow-x-auto overflow-y-hidden py-3" aria-label="School setup sections">
       <div className="flex min-w-max gap-1 lg:min-w-0 lg:flex-wrap">
         {tabs.map((tab) => {
           const Icon = tab.icon as IconType;
