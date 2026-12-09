@@ -7,15 +7,15 @@ import { AppSignOut } from "@/components/auth/app-sign-out";
 
 export function AccountMenu({ avatarUrl, role, placement = "header" }: { avatarUrl?: string | null; role: string; placement?: "header" | "sidebar" }) {
   if (placement === "sidebar") {
-    return <div className="flex min-w-0 items-center gap-3">
-      <Link href="/profile#avatar" aria-label="Change your avatar" className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-full border border-line bg-surface text-muted transition hover:border-brand hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+    return <div className="flex min-w-0 items-start gap-4">
+      <Link href="/profile#avatar" aria-label="Change your avatar" className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full border border-line bg-surface text-muted transition hover:border-brand hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
         {avatarUrl ? <img /* eslint-disable-line @next/next/no-img-element */ src={avatarUrl} alt="Your avatar" className="h-full w-full object-cover" /> : <MdPersonOutline aria-hidden="true" className="size-6" />}
       </Link>
-      <div className="min-w-0">
+      <div className="min-w-0 pt-0.5">
         <p className="text-[10px] uppercase tracking-[0.12em] text-muted">{role}</p>
-        <div className="mt-1 flex items-center gap-3 text-xs">
-          <Link href="/profile#profile-info" className="font-medium text-ink underline decoration-line underline-offset-4 transition hover:text-brand">Profile info</Link>
-          <AppSignOut className="text-muted underline decoration-line underline-offset-4 transition hover:text-danger" />
+        <div className="mt-2 grid gap-2 text-sm">
+          <Link href="/profile#profile-info" className="font-medium text-ink transition hover:text-brand">Profile info</Link>
+          <AppSignOut className="text-left text-sm text-muted transition hover:text-danger" />
         </div>
       </div>
     </div>;

@@ -51,6 +51,10 @@
   position: relative;
 }
 
+.ct-line-right::after {
+  display: none;
+}
+
 .ct-line-top::before,
 .ct-line-bottom::after,
 .ct-rule-y::before,
@@ -77,6 +81,29 @@
 .ct-rule-y::after {
   bottom: 0;
   transform: rotate(0.1deg);
+}
+
+@media (min-width: 640px) {
+  .ct-line-right {
+    position: relative;
+  }
+
+  .ct-line-right::after {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    right: -2px;
+    bottom: 0;
+    display: block;
+    width: 4px;
+    content: "";
+    pointer-events: none;
+    opacity: 0.48;
+    background:
+      linear-gradient(181deg, transparent 0 1%, var(--ui-line) 2% 31%, transparent 31.5% 33%, var(--ui-line) 34% 72%, transparent 72.5% 74%, var(--ui-line) 75% 98%, transparent 99%) 0 0 / 1px 100% no-repeat,
+      linear-gradient(179.7deg, transparent 0 3%, var(--ui-line) 4% 46%, transparent 46.5% 48%, var(--ui-line) 49% 86%, transparent 87% 89%, var(--ui-line) 90% 97%, transparent 98%) 2px 0 / 1px 100% no-repeat;
+    transform: rotate(0.04deg);
+  }
 }
 
 .mobile-drawer-tab {

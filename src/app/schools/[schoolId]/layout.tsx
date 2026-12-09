@@ -66,7 +66,7 @@ export default async function SchoolLayout({ children, params }: { children: Rea
     <InstallPrompt />
     <SchoolSectionFrame schoolId={schoolId}>
     <div className="min-w-0 overflow-x-clip sm:grid sm:grid-cols-[18rem_minmax(0,1fr)]">
-    <aside className="border-line bg-canvas sm:sticky sm:top-0 sm:z-50 sm:h-dvh sm:self-start sm:overflow-visible sm:border-r sm:bg-surface/45">
+    <aside className="ct-line-right bg-canvas sm:sticky sm:top-0 sm:z-50 sm:h-dvh sm:self-start sm:overflow-visible sm:bg-surface/45">
     <div className="mx-auto max-w-7xl px-4 pt-5 sm:flex sm:h-full sm:flex-col sm:px-5 sm:pb-5 sm:pt-7">
       <header className="ct-line-bottom relative flex items-center justify-between gap-4 pb-6 sm:block">
         <div className="flex min-w-0 items-center gap-4 sm:block">
@@ -83,7 +83,7 @@ export default async function SchoolLayout({ children, params }: { children: Rea
       <div className="sm:min-h-0 sm:flex-1">
         <SchoolManagementNav schoolId={schoolId} timeZone={school.timezone} lessonCreationOptions={lessonCreationOptions} studentIdsByFamily={studentIdsByFamily} invoicePayers={invoicePayers} addFamilyAction={capabilities.has("school.billing.manage") ? addStudentAndPayer.bind(null, schoolId) : undefined} existingPayers={existingPayers} unconnectedStudents={unconnectedStudents} capabilities={[...capabilities]} students={studentDirectory} families={familyDirectory} staff={staffDirectory} recentApprovals={approvalSummary.items.map((item) => ({ id: item.id, kind: item.kind, status: item.status, teacherId: item.teacherId, studentId: item.studentId, teacher: item.teacher, student: item.student, detail: item.kind === "schedule_proposal" ? "Schedule change" : item.requestType === "cancellation" ? "Cancellation request" : "Reschedule request" }))} finishedApprovals={approvalSummary.finishedItems.map((item) => ({ id: item.id, kind: item.kind, status: item.status, teacherId: item.teacherId, studentId: item.studentId, teacher: item.teacher, student: item.student, detail: item.kind === "schedule_proposal" ? "Schedule change" : item.requestType === "cancellation" ? "Cancellation request" : "Reschedule request" }))} approvalCount={approvalSummary.count} recentInvoices={invoiceSummary.invoices.slice(0, 5)} invoiceCount={invoiceSummary.attentionCount} />
       </div>
-      <div className="ct-line-top relative z-[60] mt-auto hidden pt-5 sm:block">
+      <div className="ct-line-top relative z-[60] mt-auto hidden pb-2 pt-6 sm:block">
         <AccountMenu avatarUrl={avatarUrl} role={membership.role} placement="sidebar" />
       </div>
     </div>
