@@ -14,7 +14,7 @@ export function FontSelector({ currentFont, action }: { currentFont: SchoolFontK
   }, [currentFont]);
   const pendingFont = SCHOOL_FONTS.find((font) => font.key === pending);
 
-  return <form action={action} className="min-w-0 max-w-full">
+  return <form id="school-font-selector" action={action} className="min-w-0 max-w-full overflow-hidden">
     <fieldset className="min-w-0 max-w-full">
       <legend className="sr-only">School typography</legend>
       <ChoiceCarousel label="School fonts" selectedValue={selected}>
@@ -28,6 +28,6 @@ export function FontSelector({ currentFont, action }: { currentFont: SchoolFontK
         </label>)}
       </ChoiceCarousel>
     </fieldset>
-    <ChoiceConfirmationDialog open={pending !== null} title="Change the school fonts?" description={`This will update headings and interface text across the school workspace${pendingFont ? ` to ${pendingFont.name}` : ""}.`} confirmLabel="Change fonts" onCancel={cancelChange} />
+    <ChoiceConfirmationDialog open={pending !== null} title="Change the school fonts?" description={`This will update headings and interface text across the school workspace${pendingFont ? ` to ${pendingFont.name}` : ""}.`} confirmLabel="Change fonts" pendingLabel="Changing fonts…" formId="school-font-selector" onCancel={cancelChange} />
   </form>;
 }

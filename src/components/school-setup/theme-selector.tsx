@@ -22,7 +22,7 @@ export function ThemeSelector({
   const pendingTheme = SCHOOL_THEMES.find((theme) => theme.key === pending);
 
   return (
-    <form action={action} className="min-w-0 max-w-full">
+    <form id="school-theme-selector" action={action} className="min-w-0 max-w-full overflow-hidden">
       <fieldset className="min-w-0 max-w-full">
         <legend className="sr-only">School interface palette</legend>
         <ChoiceCarousel label="School palettes" selectedValue={selected}>
@@ -60,7 +60,7 @@ export function ThemeSelector({
           ))}
         </ChoiceCarousel>
       </fieldset>
-      <ChoiceConfirmationDialog open={pending !== null} title="Change the school palette?" description={`This will update colors across the school workspace${pendingTheme ? ` to ${pendingTheme.name}` : ""}.`} confirmLabel="Change palette" onCancel={cancelChange} />
+      <ChoiceConfirmationDialog open={pending !== null} title="Change the school palette?" description={`This will update colors across the school workspace${pendingTheme ? ` to ${pendingTheme.name}` : ""}.`} confirmLabel="Change palette" pendingLabel="Changing palette…" formId="school-theme-selector" onCancel={cancelChange} />
     </form>
   );
 }
