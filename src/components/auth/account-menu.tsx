@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { MdPersonOutline } from "react-icons/md";
 import { AppSignOut } from "@/components/auth/app-sign-out";
 
-export function AccountMenu({ avatarUrl, role }: { avatarUrl?: string | null; role: string }) {
+export function AccountMenu({ avatarUrl, role, placement = "header" }: { avatarUrl?: string | null; role: string; placement?: "header" | "sidebar" }) {
   const [open, setOpen] = useState(false);
   const [popoverTop, setPopoverTop] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -26,7 +26,13 @@ export function AccountMenu({ avatarUrl, role }: { avatarUrl?: string | null; ro
         </button>
       </div>
       {open ? (
-        <div style={{top:popoverTop}} className="ui-card fixed left-2 right-2 z-[100] overflow-hidden p-2 sm:absolute sm:left-auto sm:right-0 sm:!top-full sm:w-48" onFocusCapture={() => setOpen(true)}>
+        <div
+          style={placement === "header" ? { top: popoverTop } : undefined}
+          className={placement === "sidebar"
+            ? "ui-card absolute bottom-0 left-[calc(100%+0.75rem)] z-[100] w-52 overflow-hidden p-2"
+            : "ui-card fixed left-2 right-2 z-[100] overflow-hidden p-2 sm:absolute sm:left-auto sm:right-0 sm:!top-full sm:w-48"}
+          onFocusCapture={() => setOpen(true)}
+        >
           <p className="px-3 pb-2 pt-1 text-[10px] uppercase tracking-[0.12em] text-muted">{role}</p>
           <Link href="/profile#avatar" onClick={() => setOpen(false)} className="block rounded-control px-3 py-2 text-sm text-ink transition hover:bg-brand/10">Avatar</Link>
           <Link href="/profile#profile-info" onClick={() => setOpen(false)} className="block rounded-control px-3 py-2 text-sm text-ink transition hover:bg-brand/10">Profile info</Link>
