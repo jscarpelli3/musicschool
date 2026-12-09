@@ -55,8 +55,8 @@ insert into public.billing_approval_requests (id, school_id, billing_account_id,
   ('41000000-0000-0000-0000-000000000002', '21000000-0000-0000-0000-000000000001', '31000000-0000-0000-0000-000000000001', '51000000-0000-0000-0000-000000000004', repeat('2',64), 'Stripe payment', '[]'::jsonb, 7000, 'usd', 'approved', '2099-05-01 00:00:00+00', now(), '11000000-0000-0000-0000-000000000001'),
   ('41000000-0000-0000-0000-000000000003', '21000000-0000-0000-0000-000000000001', '31000000-0000-0000-0000-000000000001', '51000000-0000-0000-0000-000000000003', repeat('3',64), 'Write off', '[]'::jsonb, 5000, 'usd', 'approved', '2099-04-01 00:00:00+00', now(), '11000000-0000-0000-0000-000000000001');
 
-insert into public.school_payment_connections (id, school_id, provider_account_id, status) values
-  ('61000000-0000-0000-0000-000000000001', '21000000-0000-0000-0000-000000000001', 'acct_settlement_a', 'enabled');
+insert into public.school_payment_connections (id, school_id, provider_account_id, status, details_submitted, charges_enabled) values
+  ('61000000-0000-0000-0000-000000000001', '21000000-0000-0000-0000-000000000001', 'acct_settlement_a', 'enabled', true, true);
 insert into public.billing_provider_customers (id, school_id, billing_account_id, payment_connection_id, provider_customer_id) values
   ('71000000-0000-0000-0000-000000000001', '21000000-0000-0000-0000-000000000001', '31000000-0000-0000-0000-000000000001', '61000000-0000-0000-0000-000000000001', 'cus_settlement_a');
 insert into public.payment_attempts (id, school_id, billing_account_id, billing_period_id, payment_connection_id, provider_customer_id, approval_request_id, amount_cents, currency, status, idempotency_key, provider_charge_id, created_by) values
