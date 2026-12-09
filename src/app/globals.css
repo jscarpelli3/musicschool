@@ -45,6 +45,40 @@
   box-shadow: 0 0 0.75rem color-mix(in srgb, var(--ui-brand) 10%, transparent);
 }
 
+.ct-line-top,
+.ct-line-bottom,
+.ct-rule-y {
+  position: relative;
+}
+
+.ct-line-top::before,
+.ct-line-bottom::after,
+.ct-rule-y::before,
+.ct-rule-y::after {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 4px;
+  content: "";
+  pointer-events: none;
+  opacity: 0.48;
+  background:
+    linear-gradient(91deg, transparent 0 1%, var(--ui-line) 2% 31%, transparent 31.5% 33%, var(--ui-line) 34% 72%, transparent 72.5% 74%, var(--ui-line) 75% 98%, transparent 99%) 0 0 / 100% 1px no-repeat,
+    linear-gradient(89.7deg, transparent 0 3%, var(--ui-line) 4% 46%, transparent 46.5% 48%, var(--ui-line) 49% 86%, transparent 87% 89%, var(--ui-line) 90% 97%, transparent 98%) 0 2px / 100% 1px no-repeat;
+}
+
+.ct-line-top::before,
+.ct-rule-y::before {
+  top: 0;
+  transform: rotate(-0.12deg);
+}
+
+.ct-line-bottom::after,
+.ct-rule-y::after {
+  bottom: 0;
+  transform: rotate(0.1deg);
+}
+
 .mobile-drawer-tab {
   isolation: isolate;
 }

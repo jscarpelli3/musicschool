@@ -68,7 +68,7 @@ export default async function SchoolLayout({ children, params }: { children: Rea
     <div className="min-w-0 overflow-x-clip sm:grid sm:grid-cols-[18rem_minmax(0,1fr)]">
     <aside className="border-line bg-canvas sm:sticky sm:top-0 sm:z-50 sm:h-dvh sm:self-start sm:overflow-visible sm:border-r sm:bg-surface/45">
     <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-5 sm:pt-7">
-      <header className="relative flex items-center justify-between gap-4 border-b border-line pb-5 sm:block">
+      <header className="ct-line-bottom relative flex items-center justify-between gap-4 pb-6 sm:block">
         <div className="flex min-w-0 items-center gap-4 sm:block">
           <span className="relative grid size-16 shrink-0 place-items-center border border-line bg-surface sm:size-20">
             {logo?.signedUrl ? <img /* eslint-disable-line @next/next/no-img-element */ src={logo.signedUrl} alt={`${school.name} logo`} className="h-full w-full object-contain p-2" /> : <span className="grid h-full w-full place-items-center text-2xl font-semibold text-brand sm:text-3xl">{school.name.slice(0,1).toUpperCase()}</span>}
