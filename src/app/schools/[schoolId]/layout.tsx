@@ -67,14 +67,14 @@ export default async function SchoolLayout({ children, params }: { children: Rea
     <SchoolSectionFrame schoolId={schoolId}>
     <div className="min-w-0 sm:grid sm:grid-cols-[18rem_minmax(0,1fr)]">
     <aside className="ct-line-right bg-canvas sm:sticky sm:top-0 sm:z-50 sm:max-h-dvh sm:self-start sm:overflow-y-auto sm:bg-surface/45 sm:[scrollbar-width:none] sm:[&::-webkit-scrollbar]:hidden">
-    <div className="mx-auto max-w-7xl px-4 pt-5 sm:flex sm:min-h-dvh sm:flex-col sm:px-5 sm:pb-5 sm:pt-7">
-      <header className="ct-line-bottom relative flex items-center justify-between gap-4 pb-6 sm:block">
+    <div className="mx-auto max-w-7xl px-4 pt-5 sm:flex sm:min-h-dvh sm:flex-col sm:px-5 sm:pb-4 sm:pt-5">
+      <header className="ct-line-bottom relative flex items-center justify-between gap-4 pb-6 sm:block sm:pb-4">
         <div className="flex min-w-0 items-center gap-4 sm:block">
           <span className="relative grid size-16 shrink-0 place-items-center border border-line bg-surface sm:size-20">
             {logo?.signedUrl ? <img /* eslint-disable-line @next/next/no-img-element */ src={logo.signedUrl} alt={`${school.name} logo`} className="h-full w-full object-contain p-2" /> : <span className="grid h-full w-full place-items-center text-2xl font-semibold text-brand sm:text-3xl">{school.name.slice(0,1).toUpperCase()}</span>}
-            {capabilities.has("school.setup.manage") ? <Link href={`/schools/${schoolId}/setup`} aria-label="School settings" title="School settings" className="absolute -bottom-1 -right-1 grid size-8 place-items-center rounded-full border border-line bg-canvas text-muted shadow-sm transition hover:border-brand hover:text-brand sm:size-9"><MdSettings aria-hidden="true" className="text-lg" /></Link> : null}
+            {capabilities.has("school.setup.manage") ? <Link href={`/schools/${schoolId}/setup`} aria-label="School settings" title="School settings" className="absolute -bottom-1 -right-1 grid size-7 place-items-center rounded-full border border-line bg-canvas text-muted shadow-sm transition hover:border-brand hover:text-brand"><MdSettings aria-hidden="true" className="text-base" /></Link> : null}
           </span>
-          <span className="min-w-0 flex-1 sm:mt-4 sm:block sm:pr-0">
+          <span className="min-w-0 flex-1 sm:mt-3 sm:block sm:pr-0">
             <Link href={`/schools/${schoolId}`} className="block whitespace-normal break-normal font-display text-[clamp(1.5rem,4vw,2.25rem)] leading-tight hover:text-brand sm:text-2xl">{school.name}</Link>
           </span>
         </div>
@@ -83,7 +83,7 @@ export default async function SchoolLayout({ children, params }: { children: Rea
       <div className="sm:min-h-0 sm:flex-1">
         <SchoolManagementNav schoolId={schoolId} timeZone={school.timezone} lessonCreationOptions={lessonCreationOptions} studentIdsByFamily={studentIdsByFamily} invoicePayers={invoicePayers} addFamilyAction={capabilities.has("school.billing.manage") ? addStudentAndPayer.bind(null, schoolId) : undefined} existingPayers={existingPayers} unconnectedStudents={unconnectedStudents} capabilities={[...capabilities]} students={studentDirectory} families={familyDirectory} staff={staffDirectory} recentApprovals={approvalSummary.items.map((item) => ({ id: item.id, kind: item.kind, status: item.status, teacherId: item.teacherId, studentId: item.studentId, teacher: item.teacher, student: item.student, detail: item.kind === "schedule_proposal" ? "Schedule change" : item.requestType === "cancellation" ? "Cancellation request" : "Reschedule request" }))} finishedApprovals={approvalSummary.finishedItems.map((item) => ({ id: item.id, kind: item.kind, status: item.status, teacherId: item.teacherId, studentId: item.studentId, teacher: item.teacher, student: item.student, detail: item.kind === "schedule_proposal" ? "Schedule change" : item.requestType === "cancellation" ? "Cancellation request" : "Reschedule request" }))} approvalCount={approvalSummary.count} recentInvoices={invoiceSummary.invoices.slice(0, 5)} invoiceCount={invoiceSummary.attentionCount} />
       </div>
-      <div className="ct-line-top relative z-[60] mt-auto hidden pb-2 pt-6 sm:block">
+      <div className="ct-line-top relative z-[60] mt-auto hidden pb-1 pt-4 sm:block">
         <AccountMenu avatarUrl={avatarUrl} role={membership.role} placement="sidebar" />
       </div>
     </div>
