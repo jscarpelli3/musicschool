@@ -166,7 +166,7 @@ export function StudentRosterTable({
     <section aria-labelledby="student-roster-heading">
       <header className="flex flex-wrap items-end justify-between gap-6 pb-4">
         <div>
-          {dashboard ? <SectionHeading id="student-roster-heading" kind="students" eyebrow="School roster" title="School matrix" description="Review student schedules, family connections, teachers, and recent lesson activity." /> : <><h1 id="student-roster-heading" className="font-display text-5xl tracking-[-0.04em] sm:text-6xl">Students.</h1><p className="mt-4 max-w-2xl text-sm leading-6 text-muted">Review student schedules, family connections, teachers, and recent lesson activity.</p></>}
+          {dashboard ? <SectionHeading id="student-roster-heading" kind="students" eyebrow="Students" title="School matrix" description="Review student schedules, family connections, teachers, and recent lesson activity." /> : <><h1 id="student-roster-heading" className="font-display text-5xl tracking-[-0.04em] sm:text-6xl">Students.</h1><p className="mt-4 max-w-2xl text-sm leading-6 text-muted">Review student schedules, family connections, teachers, and recent lesson activity.</p></>}
           <p className={`${dashboard ? "ml-[3.75rem]" : ""} mt-2 text-sm text-muted`}>{rows.length} active · actual occurrences in {monthLabel}</p>
         </div>
         {addFamilyAction ? <AddFamilyDialog action={addFamilyAction} triggerLabel="Add student +" /> : null}
