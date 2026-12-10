@@ -47,8 +47,8 @@ export function BillingAdjustmentForm({ schoolId, billingAccountId, billingPerio
   }
 
   const content = <>
-      <div className="mb-6 grid grid-cols-3 rounded-control bg-canvas/70 p-1" role="group" aria-label="Adjustment type">
-        {([['charge','Add charge'],['credit','Add credit'],['lesson','Add lesson']] as const).map(([value,label]) => <button key={value} type="button" onClick={() => setMode(value)} className={`rounded-control px-3 py-2 text-sm ${mode === value ? "bg-surface-raised text-ink shadow-sm" : "text-muted"}`}>{label}</button>)}
+      <div className="mb-6 grid min-w-0 grid-cols-3 rounded-control bg-canvas/70 p-1" role="group" aria-label="Adjustment type">
+        {([['charge','Add charge'],['credit','Add credit'],['lesson','Add lesson']] as const).map(([value,label]) => <button key={value} type="button" onClick={() => setMode(value)} className={`min-w-0 rounded-control px-1.5 py-2 text-xs sm:px-3 sm:text-sm ${mode === value ? "bg-surface-raised text-ink shadow-sm" : "text-muted"}`}>{label}</button>)}
       </div>
       {mode === "lesson" ? <form ref={lessonFormRef} action={lessonAction} className="grid gap-5">
         {outstandingLessons.length ? <label><span className="block text-xs text-muted">Outstanding lesson</span><AppSelect required name="lesson_event_id" defaultValue="" className="mt-2 w-full border-b border-line bg-transparent py-2 outline-none focus:border-brand"><option value="" disabled>Select a lesson</option>{outstandingLessons.map((lesson) => <option key={lesson.lessonEventId} value={lesson.lessonEventId}>{lesson.studentName} · {lesson.offeringName} · {lesson.serviceDate} · {new Intl.NumberFormat("en-US", { style: "currency", currency: lesson.currency }).format(lesson.amountCents / 100)}</option>)}</AppSelect></label> : <p className="rounded-control bg-canvas p-4 text-sm text-muted">No eligible unpaid lessons are available. Lessons already paid, already on another invoice, or not ready for billing are excluded.</p>}

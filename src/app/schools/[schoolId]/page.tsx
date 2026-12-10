@@ -311,7 +311,7 @@ export async function SchoolWorkspace({ schoolId, view, initialLessonId,previewD
     ...(schedulingSection?[{id:"scheduling" as const,title:"Needs scheduling",description:"Replacement lesson time owed to students appears here until you choose a new date, time, teacher, and place. Open an item to schedule it or review why the time is still owed.",content:schedulingSection}]:[]),
     ...(invoiceSection?[{id:"invoices" as const,title:"Invoices",description:"Review recent invoice drafts, approvals, payment status, refunds, and balances. Open an invoice to continue its workflow or use the full invoice history when you need older records.",content:invoiceSection}]:[]),
     ...(calendarSection?[{id:"calendar" as const,title:"Calendar",description:"Review and manage the school schedule by day, week, or month.",content:calendarSection}]:[]),
-    ...(rosterSection?[{id:"students" as const,title:"School roster",description:"Compare students, families, teachers, places, recurring times, and lesson activity. Reorder and sort its columns to match the way you run the school.",content:rosterSection}]:[]),
+    ...(rosterSection?[{id:"students" as const,title:"School matrix",description:"Compare students, families, teachers, places, recurring times, and lesson activity. Reorder and sort its columns to match the way you run the school.",content:rosterSection}]:[]),
   ];
 
   return (

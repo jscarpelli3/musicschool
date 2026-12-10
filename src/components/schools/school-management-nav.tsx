@@ -43,6 +43,32 @@ export function SchoolManagementNav({ schoolId, timeZone, lessonCreationOptions,
   const invoicesRef = useRef<HTMLDivElement>(null);
   const directoryRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    if (!moreOpen) return;
+    const body = document.body;
+    const root = document.documentElement;
+    const scrollY = window.scrollY;
+    const previous = {
+      bodyOverflow: body.style.overflow,
+      bodyPosition: body.style.position,
+      bodyTop: body.style.top,
+      bodyWidth: body.style.width,
+      rootOverflow: root.style.overflow,
+    };
+    body.style.overflow = "hidden";
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.width = "100%";
+    root.style.overflow = "hidden";
+    return () => {
+      body.style.overflow = previous.bodyOverflow;
+      body.style.position = previous.bodyPosition;
+      body.style.top = previous.bodyTop;
+      body.style.width = previous.bodyWidth;
+      root.style.overflow = previous.rootOverflow;
+      window.scrollTo(0, scrollY);
+    };
+  }, [moreOpen]);
+  useEffect(() => {
     const close = () => setApprovalsOpen(false);
     window.addEventListener("common-time:open-notifications", close);
     window.addEventListener("common-time:open-invoices", close);
@@ -151,14 +177,21 @@ export function SchoolManagementNav({ schoolId, timeZone, lessonCreationOptions,
   return (
     <nav className="flex flex-col py-3 sm:py-3" aria-label="School management">
       {moreOpen ? <button type="button" aria-label="Close school menu" onClick={()=>setMoreOpen(false)} className="fixed inset-0 z-[60] bg-ink/35 sm:hidden" /> : null}
-      <div onClickCapture={()=>setMoreOpen(false)} className={`ct-line-top fixed bottom-0 left-0 right-0 z-[70] max-h-[85vh] overflow-visible rounded-t-card border border-b-0 border-line bg-surface-raised px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-7 shadow-2xl transition-transform duration-300 ease-out sm:static sm:order-2 sm:mt-3 sm:grid sm:!translate-y-0 sm:gap-1 sm:border-0 sm:bg-transparent sm:p-0 sm:pt-4 sm:shadow-none ${moreOpen?"translate-y-0 pointer-events-auto":"translate-y-full pointer-events-none sm:pointer-events-auto"}`}>
+      <div onClickCapture={()=>setMoreOpen(false)} className={`ct-line-top fixed bottom-0 left-0 right-0 z-[70] overflow-visible rounded-t-card border border-b-0 border-line bg-surface-raised shadow-2xl transition-transform duration-300 ease-out sm:visible sm:static sm:order-2 sm:mt-3 sm:grid sm:!translate-y-0 sm:gap-1 sm:border-0 sm:bg-transparent sm:pt-4 sm:shadow-none ${moreOpen?"visible translate-y-0 pointer-events-auto":"invisible translate-y-full pointer-events-none sm:pointer-events-auto"}`}>
         <button type="button" aria-label="Close school menu" onClick={()=>setMoreOpen(false)} className="mobile-drawer-tab absolute -top-10 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-t-card border border-b-0 border-line bg-surface-raised px-5 py-2 text-muted sm:hidden"><CurrentMobileIcon aria-hidden="true" className="text-xl"/><MdExpandMore aria-hidden="true" className="text-lg"/></button>
+        <div className="max-h-[85dvh] overflow-y-auto overscroll-contain px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-7 sm:contents">
         <div className="mb-5 grid grid-cols-2 gap-2 sm:hidden">{items.map((item)=>{const Icon=item.icon;return <Link key={item.href} href={item.href} aria-current={item.active?"page":undefined} className={`flex items-center gap-3 rounded-control border px-3 py-3 text-sm ${item.active?"border-brand bg-brand/10 text-brand":"border-line text-ink hover:bg-brand/10"}`}><Icon aria-hidden="true" className="text-xl"/>{item.label}</Link>})}{can("school.setup.manage")?<Link href={`${base}/setup`} className="flex min-w-0 items-center gap-2 whitespace-nowrap rounded-control border border-line px-2 py-3 text-[clamp(0.7rem,3.1vw,0.875rem)] tracking-tight text-ink hover:bg-brand/10"><MdSettings aria-hidden="true" className="shrink-0 text-xl text-brand"/><span className="min-w-0">School settings</span></Link>:null}<Link href="/profile#profile-info" className="flex min-w-0 items-center gap-2 whitespace-nowrap rounded-control border border-line px-2 py-3 text-[clamp(0.7rem,3.1vw,0.875rem)] tracking-tight text-ink hover:bg-brand/10"><MdManageAccounts aria-hidden="true" className="shrink-0 text-xl text-brand"/><span className="min-w-0">Account settings</span></Link></div>
+        <div className="mb-5 grid grid-cols-3 gap-2 sm:hidden">
+          {can("school.billing.manage") ? <Link href={`${base}/invoices`} className="flex min-w-0 flex-col items-center gap-1.5 rounded-control border border-line px-2 py-3 text-xs text-ink hover:bg-brand/10"><MdReceiptLong aria-hidden="true" className="text-xl text-brand"/><span>Invoices{invoiceCount ? ` · ${invoiceCount}` : ""}</span></Link> : null}
+          {can("school.approvals.review") ? <Link href={`${base}/approvals`} className="flex min-w-0 flex-col items-center gap-1.5 rounded-control border border-line px-2 py-3 text-xs text-ink hover:bg-brand/10"><MdApproval aria-hidden="true" className="text-xl text-brand"/><span>Approvals{approvalCount ? ` · ${approvalCount}` : ""}</span></Link> : null}
+          <Link href={`${base}/notifications`} className="flex min-w-0 flex-col items-center gap-1.5 rounded-control border border-line px-2 py-3 text-xs text-ink hover:bg-brand/10"><MdNotificationsNone aria-hidden="true" className="text-xl text-brand"/><span>Notifications</span></Link>
+        </div>
         <div className="grid gap-1 border-t border-line pt-4 [&>button]:min-h-11 [&>button]:justify-center [&>button]:whitespace-nowrap [&>button]:rounded-control [&>button]:px-3 sm:border-0 sm:pt-0 sm:[&>button]:min-h-10 sm:[&>button]:w-full sm:[&>button]:justify-start sm:[&>button]:px-3 sm:[&>button]:py-2 sm:[&>button]:!text-ink sm:[&>button]:hover:!text-brand">
         {can("school.lessons.manage") && lessonCreationOptions ? <HeaderLessonFinder schoolId={schoolId} timeZone={timeZone} options={lessonCreationOptions} studentIdsByFamily={studentIdsByFamily} /> : null}
         {can("school.billing.manage") ? <PrepareInvoiceLauncher schoolId={schoolId} payers={invoicePayers} variant="nav" /> : null}
         {addFamilyAction ? <AddFamilyDialog action={addFamilyAction} triggerLabel="Add student" largeKind="student" triggerVariant="nav" existingPayers={existingPayers} unconnectedStudents={unconnectedStudents} /> : null}
         {addFamilyAction ? <AddFamilyDialog action={addFamilyAction} triggerLabel="Add payer" largeKind="payer" triggerVariant="nav" existingPayers={existingPayers} unconnectedStudents={unconnectedStudents} /> : null}
+        </div>
         </div>
       </div>
       <div className="order-1 grid items-start gap-y-3 pb-1 sm:order-1 sm:mt-0 sm:gap-2 sm:pb-1">
@@ -181,7 +214,7 @@ export function SchoolManagementNav({ schoolId, timeZone, lessonCreationOptions,
         </div>;
       })}
       </div>
-      <div className="order-1 grid w-full grid-cols-3 items-start gap-2 sm:order-2 sm:flex sm:w-full sm:flex-col sm:gap-2">
+      <div className="order-1 hidden w-full grid-cols-3 items-start gap-2 sm:order-2 sm:flex sm:w-full sm:flex-col sm:gap-2">
         {can("school.billing.manage") ? <div ref={invoicesRef} className="relative z-30 w-full">
           <div className="flex h-10 w-full items-stretch justify-center text-ink transition hover:bg-surface-raised"><Link href={`${base}/invoices`} aria-label="Invoices" title="Invoices" aria-current={pathname.startsWith(`${base}/invoices`) ? "page" : undefined} className="inline-flex min-w-0 flex-1 items-center justify-center px-2 text-sm sm:justify-start sm:px-3"><MdReceiptLong aria-hidden="true" className="text-xl text-brand sm:mr-2 sm:text-lg" /><span className="hidden sm:inline">Invoices</span>{invoiceCount ? <span className="ml-1.5 inline-grid min-w-5 place-items-center rounded-full bg-brand px-1 text-xs text-canvas sm:ml-auto" aria-label={`${invoiceCount} open invoices`}>{invoiceCount}</span> : null}</Link><button type="button" aria-label="Open invoice queue" aria-expanded={invoicesOpen} title="Open invoice queue" onClick={(event) => { const rect=event.currentTarget.parentElement!.getBoundingClientRect(); setInvoiceTop(window.innerWidth >= 640 ? Math.max(8,Math.min(rect.top,window.innerHeight-600)) : rect.bottom + 6); setInvoicesOpen((value) => { if (!value) window.dispatchEvent(new Event("common-time:open-invoices")); return !value; }); }} className="grid min-w-10 place-items-center text-brand"><MdChevronRight aria-hidden="true" className={`text-xl transition ${invoicesOpen ? "rotate-90" : ""}`} /></button></div>
           {invoicesOpen ? <div style={{top:invoiceTop}} className="ui-card fixed left-2 right-2 z-[80] max-h-[calc(100dvh-1rem)] overflow-y-auto overscroll-contain p-4 sm:left-72 sm:right-auto sm:ml-2 sm:w-[min(32rem,calc(100vw-20rem))]">

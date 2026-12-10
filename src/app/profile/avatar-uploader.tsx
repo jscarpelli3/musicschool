@@ -89,12 +89,12 @@ export function AvatarUploader({ currentUrl, initial, compact = false }: { curre
   }
 
   return (
-    <div>
+    <div className="w-full min-w-0 max-w-full overflow-hidden">
       {displayUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={displayUrl} alt="Your avatar" className={`${compact ? "h-16 w-16" : "h-24 w-24"} rounded-full border object-cover transition ${pending ? "animate-pulse border-brand opacity-70" : "border-line"}`} />
       ) : <div className={`grid place-items-center rounded-full border border-line font-display text-brand ${compact ? "h-16 w-16 text-2xl" : "h-24 w-24 text-4xl"}`}>{initial}</div>}
-      <div className={`${compact ? "mt-3" : "mt-4"} w-full`}>
+      <div className={`${compact ? "mt-3" : "mt-4"} w-full min-w-0 max-w-full`}>
         <ImageUploadControls
           id="avatar-image"
           inputName="avatar"
@@ -102,6 +102,7 @@ export function AvatarUploader({ currentUrl, initial, compact = false }: { curre
           uploadLabel="Upload avatar"
           maxSizeMb={AVATAR_UPLOAD_MAX_MB}
           inputRef={inputRef}
+          selectedFileName={file?.name}
           hasFile={Boolean(file)}
           pending={pending}
           result={result}

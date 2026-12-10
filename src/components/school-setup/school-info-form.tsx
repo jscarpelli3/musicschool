@@ -27,10 +27,10 @@ export function SchoolInfoForm({ schoolId, school, layout = "settings", ownerNam
   const [state, action, pending] = useActionState(updateSchoolInfo.bind(null, schoolId), initialState);
   const onboarding = layout === "onboarding";
   const formClass = onboarding ? "rounded-control bg-surface p-5 sm:p-6" : "ui-card mt-6 grid min-w-0 gap-8 overflow-hidden p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-12 md:p-8";
-  const fieldsClass = onboarding ? "grid gap-4 sm:grid-cols-2" : "grid gap-7 md:grid-cols-2";
+  const fieldsClass = onboarding ? "grid min-w-0 gap-4 sm:grid-cols-2" : "grid min-w-0 gap-7 md:grid-cols-2";
   const fieldClass = onboarding
-    ? "mt-2 w-full rounded-control border border-line bg-canvas/60 px-3 py-2.5 text-sm outline-none transition focus:border-brand disabled:opacity-60"
-    : "w-full border-b border-line bg-transparent py-3 outline-none transition focus:border-brand disabled:opacity-60";
+    ? "mt-2 w-full min-w-0 max-w-full rounded-control border border-line bg-canvas/60 px-3 py-2.5 text-sm outline-none transition focus:border-brand disabled:opacity-60"
+    : "w-full min-w-0 max-w-full border-b border-line bg-transparent py-3 outline-none transition focus:border-brand disabled:opacity-60";
   const span = onboarding ? "sm:col-span-2" : "md:col-span-2";
   const error = (field: SchoolInfoField) => state.fieldErrors[field];
   const inputClass = (field: SchoolInfoField) => `${fieldClass} ${error(field) ? "border-danger" : ""}`;
