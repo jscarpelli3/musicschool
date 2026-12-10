@@ -18,5 +18,5 @@ function sectionForPath(pathname: string, schoolId: string) {
 
 export function SchoolSectionFrame({ schoolId, children }: { schoolId: string; children: ReactNode }) {
   const pathname = usePathname();
-  return <div data-school-section={sectionForPath(pathname, schoolId)} className="min-h-screen min-w-0 overflow-x-clip">{children}</div>;
+  return <div data-school-section={sectionForPath(pathname, schoolId)} className="min-h-screen min-w-0">{children}</div>;
 }
