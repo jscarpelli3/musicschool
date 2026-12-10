@@ -55,7 +55,7 @@ export function SchoolLogoUploader({ schoolId, compact = false }: { schoolId: st
   }
 
   return (
-    <div className={`min-w-0 max-w-full ${compact ? "mt-3" : "mt-4"}`}>
+    <div className={`w-full min-w-0 max-w-full overflow-hidden ${compact ? "mt-3" : "mt-4"}`}>
       <ImageUploadControls
         id={`school-logo-${schoolId}`}
         inputName="logo"
@@ -63,6 +63,7 @@ export function SchoolLogoUploader({ schoolId, compact = false }: { schoolId: st
         uploadLabel="Upload logo"
         maxSizeMb={SCHOOL_LOGO_UPLOAD_MAX_MB}
         inputRef={inputRef}
+        selectedFileName={file?.name}
         hasFile={Boolean(file)}
         pending={pending}
         result={result}

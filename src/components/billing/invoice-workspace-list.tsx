@@ -167,8 +167,8 @@ export function InvoiceWorkspaceList({ schoolId, invoices, compact, autoOpenId =
                 </div>
                 <div className="mt-5 divide-y divide-line border-y border-line">
                   {detail.lines.map((line) => (
-                    <div key={line.id} className="grid grid-cols-[1fr_auto] gap-4 py-3 text-sm">
-                      <div>
+                    <div key={line.id} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-4 py-3 text-sm">
+                      <div className="min-w-0 break-words">
                         <p className="font-medium">{invoiceLinePrimary(line)}</p>
                         <p className="mt-1 text-xs text-muted">{invoiceLineSecondary(line)}</p>
                         {["lesson", "lesson_series"].includes(line.sourceType) && (detail.status === "draft" || detail.status === "review") ? <BillingLineDefer schoolId={schoolId} billingAccountId={detail.billingAccountId} billingPeriodId={detail.id} lineItemId={line.id} description={line.description} onRemoved={refresh} /> : null}

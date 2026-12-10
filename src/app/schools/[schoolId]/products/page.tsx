@@ -91,7 +91,7 @@ export default async function ProductsPage({
         </div>
       </section>
 
-      {canManage ? <section className="mt-6 flex items-center justify-between gap-6 px-1 py-6">
+      {canManage ? <section className="mt-6 flex flex-col items-start gap-5 px-1 py-6 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
         <div><h2 className="font-display text-3xl font-normal">Expand your offerings.</h2><p className="mt-2 text-sm text-muted">Define a new lesson or class in a focused form.</p></div>
         <FocusedModal triggerLabel="Add offering +" eyebrow="Lessons and classes" title="New offering." description="Set what the lesson includes, how long it lasts, and its price."><ProductForm schoolId={schoolId} /></FocusedModal>
       </section> : null}
@@ -99,7 +99,7 @@ export default async function ProductsPage({
       <section id="lesson-places" className="ui-card mt-6 scroll-mt-6 grid gap-8 p-6 md:grid-cols-[1fr_2fr] md:gap-12 md:p-8">
         <div><h2 className="font-display text-3xl">Lesson places</h2><p className="mt-3 text-sm leading-6 text-muted">Name the rooms used for lessons at your school. Student home and Online are always available when scheduling.</p></div>
         <div>{roomCreated ? <p className="mb-4 text-sm text-brand">Room added.</p> : null}{roomArchived ? <p className="mb-4 text-sm text-brand">Room archived.</p> : null}{roomError ? <p className="mb-4 text-sm text-danger">The room could not be archived.</p> : null}
-          {(rooms ?? []).length ? (rooms ?? []).map((room)=><article key={room.id} className="grid grid-cols-[1fr_auto] gap-5 border-t border-line py-4 first:border-t-0"><div><p>{room.name}</p>{room.details?<p className="mt-1 text-sm text-muted">{room.details}</p>:null}{room.status==="archived"?<p className="mt-1 text-xs text-muted">Archived</p>:null}</div>{room.status==="active"&&(capabilities.has("school.places.manage")||room.created_by===profileId)?<form action={archivePlace.bind(null,schoolId,room.id)}><button className="text-xs text-muted hover:text-ink">Archive</button></form>:null}</article>) : <p className="text-sm text-muted">No school rooms added yet.</p>}
+          {(rooms ?? []).length ? (rooms ?? []).map((room)=><article key={room.id} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-5 border-t border-line py-4 first:border-t-0"><div className="min-w-0 break-words"><p>{room.name}</p>{room.details?<p className="mt-1 text-sm text-muted">{room.details}</p>:null}{room.status==="archived"?<p className="mt-1 text-xs text-muted">Archived</p>:null}</div>{room.status==="active"&&(capabilities.has("school.places.manage")||room.created_by===profileId)?<form action={archivePlace.bind(null,schoolId,room.id)}><button className="text-xs text-muted hover:text-ink">Archive</button></form>:null}</article>) : <p className="text-sm text-muted">No school rooms added yet.</p>}
           {capabilities.has("school.places.create")?<div className="mt-5"><FocusedModal triggerLabel="Add room +" eyebrow="Lesson places" title="Add a room" description="Name a studio, classroom, or other space at your school."><PlaceForm schoolId={schoolId}/></FocusedModal></div>:null}
         </div>
       </section>
