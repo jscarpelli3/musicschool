@@ -577,8 +577,24 @@ body::after {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
+}
+
+/* Some native controls retain an intrinsic width wider than a phone. */
+form,
+fieldset,
+label {
+  min-width: 0;
+  max-width: 100%;
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  min-width: 0;
+  max-width: 100%;
 }
 
 select:not([multiple]) {
@@ -609,6 +625,8 @@ select option {
 .app-select-root {
   position: relative;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .app-select-native {
@@ -623,6 +641,9 @@ select option {
 
 .app-select-trigger {
   display: flex;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   align-items: center;
   gap: 0.65rem;
 }
@@ -638,9 +659,9 @@ select option {
   z-index: 150;
   top: calc(100% + 0.35rem);
   left: 0;
-  width: max(100%, max-content);
-  min-width: 100%;
-  max-width: min(28rem, calc(100vw - 2rem));
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   max-height: 18rem;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -649,6 +670,14 @@ select option {
   background: var(--ui-surface-raised);
   padding: 0.3rem;
   box-shadow: var(--ui-shadow-soft);
+}
+
+@media (min-width: 640px) {
+  .app-select-menu {
+    width: max(100%, max-content);
+    min-width: 100%;
+    max-width: min(28rem, calc(100vw - 2rem));
+  }
 }
 
 .app-select-option {
