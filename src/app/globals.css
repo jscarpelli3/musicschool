@@ -45,12 +45,6 @@
   box-shadow: 0 0 0.75rem color-mix(in srgb, var(--ui-brand) 10%, transparent);
 }
 
-.ct-line-top,
-.ct-line-bottom,
-.ct-rule-y {
-  position: relative;
-}
-
 .ct-line-right::after {
   display: none;
 }
