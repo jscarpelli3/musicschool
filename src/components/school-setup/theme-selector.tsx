@@ -27,7 +27,7 @@ export function ThemeSelector({
         <legend className="sr-only">School interface palette</legend>
         <ChoiceCarousel label="School palettes">
           {SCHOOL_THEMES.map((theme) => (
-            <label key={theme.key} data-school-theme={theme.key} data-choice-selected={theme.key === selected} className="w-[min(19rem,85%)] max-w-full shrink-0 snap-start cursor-pointer">
+            <label key={theme.key} data-school-theme={theme.key} data-choice-selected={theme.key === selected} className="w-auto max-w-full shrink-0 basis-[calc(100%-1rem)] snap-start cursor-pointer sm:basis-[19rem]">
               <input
                 type="radio"
                 name="theme_key"

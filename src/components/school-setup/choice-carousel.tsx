@@ -12,7 +12,7 @@ export function ChoiceCarousel({ label, children }: { label: string; children: R
     const next = Math.max(0, Math.min(container.scrollLeft + direction * step, container.scrollWidth - container.clientWidth));
     container.scrollTo({ left: next, behavior: "smooth" });
   };
-  return <div role="region" aria-label={label} className="w-full min-w-0 max-w-full overflow-hidden [contain:inline-size]">
+  return <div role="region" aria-label={label} className="w-full min-w-0 max-w-full overflow-hidden [contain:inline-size_layout_paint]">
     <div className="mb-4 flex items-center justify-between gap-4">
       <p className="text-xs text-muted">Scroll or use the arrows to explore.</p>
       <div className="flex gap-2">
@@ -20,6 +20,6 @@ export function ChoiceCarousel({ label, children }: { label: string; children: R
         <button type="button" onClick={() => move(1)} aria-label={`Show next ${label.toLowerCase()}`} className="grid size-9 place-items-center rounded-full bg-surface text-muted transition hover:bg-brand/10 hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><MdArrowForward aria-hidden="true" className="block size-5" /></button>
       </div>
     </div>
-    <div ref={rail} className="flex w-full min-w-0 max-w-full snap-x snap-mandatory gap-4 overflow-x-auto overflow-y-hidden overscroll-x-contain pb-4 [scrollbar-width:thin]">{children}</div>
+    <div ref={rail} className="flex w-full min-w-0 max-w-full snap-x snap-mandatory gap-4 overflow-x-auto overflow-y-hidden overscroll-x-contain pb-4 [scrollbar-width:thin] [overscroll-behavior-inline:contain]">{children}</div>
   </div>;
 }
