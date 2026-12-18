@@ -8,10 +8,12 @@ import { createClient } from "@/lib/supabase/client";
 import { PendingActionStatus } from "@/components/ui/pending-action-status";
 import { safeNextPath } from "@/lib/auth/safe-next-path";
 import { AuthPhotoShell } from "@/components/auth/auth-photo-shell";
+import { InviteInstallCard } from "@/components/pwa/install-prompt";
 
 function LoginForm() {
   const searchParams = useSearchParams();
   const startingTrial = searchParams.get("next") === "/setup?trial=1";
+  const teacherInvite = searchParams.get("invite") === "teacher";
   const [error, setError] = useState<string | null>(
     searchParams.get("error") === "auth" ? "Google sign-in could not be completed." : null,
   );
@@ -79,13 +81,14 @@ function LoginForm() {
       photographer="Stefany Andrade"
       photographerUrl="https://unsplash.com/@stefany_andrade?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText"
       photoUrl="https://unsplash.com/photos/brown-violin-with-case-GbSCAAsU2Fo?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText"
-      kicker="Common Time for schools"
-      title="The details stay together, so teaching can stay at the center."
+      kicker={teacherInvite ? "Common Time for teachers" : "Common Time for schools"}
+      title={teacherInvite ? "Your schedule and teaching record, wherever lessons happen." : "The details stay together, so teaching can stay at the center."}
     >
       <section className="flex w-full max-w-sm flex-col items-center border-t border-line pt-8 text-center">
         <CommonTimeLogo priority light className="w-64 max-w-full" />
-        <h1 className="mt-6 font-display text-5xl font-normal tracking-[-0.035em]">{startingTrial?"Start your school.":"Welcome back."}</h1>
-        <p className="mt-4 text-sm leading-6 text-muted">{startingTrial?"First, verify your email. Then name your school and begin seven days free.":"Use Google or a one-time email code. There is no password to remember."}</p>
+        <h1 className="mt-6 font-display text-5xl font-normal tracking-[-0.035em]">{startingTrial ? "Start your school." : teacherInvite ? "Your teacher access is ready." : "Welcome back."}</h1>
+        <p className="mt-4 text-sm leading-6 text-muted">{startingTrial ? "First, verify your email. Then name your school and begin seven days free." : teacherInvite ? "Use the invited email address below. There is no password to remember." : "Use Google or a one-time email code. There is no password to remember."}</p>
+        {teacherInvite ? <InviteInstallCard /> : null}
         {error ? (
           <p className="mt-5 w-full border-l-2 border-danger py-2 pl-4 text-left text-sm text-danger">
             {error}
