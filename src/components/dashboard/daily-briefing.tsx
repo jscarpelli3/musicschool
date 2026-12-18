@@ -6,7 +6,7 @@ import type { DashboardSectionId } from "@/lib/dashboard-layout";
 
 type BriefingItem={section:DashboardSectionId;label:string;detail:string;icon:typeof MdCalendarMonth;color:string};
 
-export function DailyBriefing({schoolId,profileId,dateKey,dateLabel,lessonNames,teacherLessons,invoiceCount,rescheduleCount,forceOpen=false}:{schoolId:string;profileId:string;dateKey:string;dateLabel:string;lessonNames:string[];teacherLessons:Array<{name:string;count:number}>;invoiceCount:number;rescheduleCount:number;forceOpen?:boolean}){
+export function DailyBriefing({schoolId,profileId,dateKey,dateLabel,lessonNames,teacherLessons,invoiceCount,rescheduleCount,soloTeaching,forceOpen=false}:{schoolId:string;profileId:string;dateKey:string;dateLabel:string;lessonNames:string[];teacherLessons:Array<{name:string;count:number}>;invoiceCount:number;rescheduleCount:number;soloTeaching?:{lessonCount:number;waitingToLog:number;nextLesson:string|null};forceOpen?:boolean}){
   const[open,setOpen]=useState(false);
   useEffect(()=>{
     if(forceOpen){const frame=window.requestAnimationFrame(()=>setOpen(true));return()=>window.cancelAnimationFrame(frame);}
@@ -27,7 +27,9 @@ export function DailyBriefing({schoolId,profileId,dateKey,dateLabel,lessonNames,
   const teacherSummary=shownTeachers.map((teacher)=>`${teacher.name} has ${teacher.count} ${teacher.count===1?"lesson":"lessons"}`).join(" · ");
   const lessonLabel=teacherLessons.length>1?`${teacherSummary}${teacherLessons.length>shownTeachers.length?` · ${teacherLessons.length-shownTeachers.length} more teachers`:""}`:lessonCount?`Today you have ${names}`:"No lessons today";
   const items:BriefingItem[]=[
-    {section:"calendar",label:lessonLabel,detail:lessonCount===1?"One lesson is on today’s calendar.":lessonCount?`${lessonCount} lessons are on today’s calendar.`:"The calendar is clear today.",icon:MdCalendarMonth,color:"#7898c7"},
+    soloTeaching
+      ? {section:"teaching",label:soloTeaching.nextLesson ? `${soloTeaching.nextLesson} is next` : soloTeaching.lessonCount ? "Today’s teaching is wrapped" : "No lessons today",detail:soloTeaching.waitingToLog ? `${soloTeaching.waitingToLog} ${soloTeaching.waitingToLog===1?"lesson is":"lessons are"} ready to log.` : soloTeaching.lessonCount ? `${soloTeaching.lessonCount} ${soloTeaching.lessonCount===1?"lesson":"lessons"} on today’s schedule.` : "Your teaching schedule is clear.",icon:MdCalendarMonth,color:"#7898c7"}
+      : {section:"calendar",label:lessonLabel,detail:lessonCount===1?"One lesson is on today’s calendar.":lessonCount?`${lessonCount} lessons are on today’s calendar.`:"The calendar is clear today.",icon:MdCalendarMonth,color:"#7898c7"},
     {section:"invoices",label:`${invoiceCount} ${invoiceCount===1?"invoice needs":"invoices need"} attention`,detail:invoiceCount?"Drafts, approvals, or balances are still in progress.":"Nothing in billing needs attention.",icon:MdReceiptLong,color:"#c98272"},
     {section:"scheduling",label:`${rescheduleCount} ${rescheduleCount===1?"lesson needs":"lessons need"} a time`,detail:rescheduleCount?"Replacement lesson time is waiting to be scheduled.":"No replacement lessons are waiting.",icon:MdEventAvailable,color:"#79a48a"},
   ];

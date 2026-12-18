@@ -15,6 +15,8 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { lessonPlaceLabel } from "@/lib/scheduling/lesson-place-label";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { personDisplayName } from "@/lib/people/display-name";
+import { teachingModeFor } from "@/lib/schools/teaching-mode";
+import { SoloTeachingToday } from "@/components/dashboard/solo-teaching-today";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +53,7 @@ export async function SchoolWorkspace({ schoolId, view, initialLessonId,previewD
       .eq("school_id", schoolId),
     supabase
       .from("lesson_events")
-      .select("id, product_id, instrument_id, teacher_id, student_id, starts_at, ends_at, status, cancellation_timing, notes, place_id, lesson_series_id, reschedule_allowed, reschedule_blocked_reason, reschedule_reason_code, reschedule_reason_detail")
+      .select("id, product_id, instrument_id, teacher_id, student_id, starts_at, ends_at, status, outcome, staff_notes, family_notes, cancellation_timing, notes, place_id, lesson_series_id, reschedule_allowed, reschedule_blocked_reason, reschedule_reason_code, reschedule_reason_detail")
       .eq("school_id", schoolId)
       .gte("starts_at", lessonWindowStartIso)
       .lt("starts_at", lessonWindowEndIso)
@@ -203,6 +205,7 @@ export async function SchoolWorkspace({ schoolId, view, initialLessonId,previewD
     minute: "2-digit",
   }).format(new Date(iso));
   const now = new Date().getTime();
+  const soloMode=teachingModeFor(teachers)==="solo"&&teachers[0]?.isOwner===true;
   const lessonCreationOptions = canManageSchool ? {
     students: Object.entries(studentNames).map(([id,label]) => ({ id, label })),
     primaryTeacherByStudent: Object.fromEntries((studentRows ?? []).flatMap((student) => student.primary_teacher_id ? [[student.person_id, student.primary_teacher_id]] : [])),
@@ -307,7 +310,12 @@ export async function SchoolWorkspace({ schoolId, view, initialLessonId,previewD
   />:null;
 
   const rosterSection=view==="dashboard"?<StudentRosterTable rows={studentRowsForTable} monthLabel={monthLabel} initialView={rosterPreference?.settings as Partial<RosterViewSettings>|null} saveView={saveStudentRosterView.bind(null,schoolId)} dashboard/>:null;
+  const soloTeachingLessons=todayLessons.filter((lesson)=>["scheduled","completed","no_show"].includes(lesson.status)).map((lesson)=>({id:lesson.id,studentId:lesson.student_id,studentName:studentNames[lesson.student_id]??"Student",productName:productNames[lesson.product_id]??"Lesson",placeName:placeDetails[lesson.place_id]?.name??"Place not assigned",startsAt:lesson.starts_at,endsAt:lesson.ends_at,outcome:lesson.outcome}));
+  const nextSoloLesson=soloTeachingLessons.find((lesson)=>!lesson.outcome&&new Date(lesson.endsAt).getTime()>now);
+  const waitingSoloLogs=soloTeachingLessons.filter((lesson)=>!lesson.outcome&&new Date(lesson.endsAt).getTime()<=now).length;
+  const teachingSection=view==="dashboard"&&soloMode?<SoloTeachingToday schoolId={schoolId} timezone={school.timezone} nowMs={now} lessons={soloTeachingLessons}/>:null;
   const dashboardSections=[
+    ...(teachingSection?[{id:"teaching" as const,title:"Teaching today",description:"See the day in teaching order, find the next student, and record attendance and lesson notes as soon as a lesson ends.",content:teachingSection}]:[]),
     ...(schedulingSection?[{id:"scheduling" as const,title:"Needs scheduling",description:"Replacement lesson time owed to students appears here until you choose a new date, time, teacher, and place. Open an item to schedule it or review why the time is still owed.",content:schedulingSection}]:[]),
     ...(invoiceSection?[{id:"invoices" as const,title:"Invoices",description:"Review recent invoice drafts, approvals, payment status, refunds, and balances. Open an invoice to continue its workflow or use the full invoice history when you need older records.",content:invoiceSection}]:[]),
     ...(calendarSection?[{id:"calendar" as const,title:"Calendar",description:"Review and manage the school schedule by day, week, or month.",content:calendarSection}]:[]),
@@ -326,7 +334,7 @@ export async function SchoolWorkspace({ schoolId, view, initialLessonId,previewD
         sections={dashboardSections}
         initialSettings={dashboardLayoutPreference?.settings}
         save={saveDashboardLayout}
-        dailyBriefing={membership.role==="owner"?{profileId,dateKey:initialDate,dateLabel:todayLabel,lessonNames:todayLessonNames,teacherLessons:todayTeacherLessons,invoiceCount:invoiceSummary.attentionCount,rescheduleCount:entitlements.length,forceOpen:previewDailyBriefing}:undefined}
+        dailyBriefing={membership.role==="owner"?{profileId,dateKey:initialDate,dateLabel:todayLabel,lessonNames:todayLessonNames,teacherLessons:todayTeacherLessons,invoiceCount:invoiceSummary.attentionCount,rescheduleCount:entitlements.length,soloTeaching:soloMode?{lessonCount:soloTeachingLessons.length,waitingToLog:waitingSoloLogs,nextLesson:nextSoloLesson?.studentName??null}:undefined,forceOpen:previewDailyBriefing}:undefined}
       />:null}
     </main>
   );
