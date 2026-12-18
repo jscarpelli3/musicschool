@@ -121,6 +121,8 @@ type Props = {
   unconnectedStudents?: Array<{ id: string; label: string }>;
   invoicePayers?: InvoicePayerChoice[];
   quickActionsTargetId?: string;
+  studentRecordBasePath?: string;
+  teacherRecordBasePath?: string | null;
 };
 
 type LessonWithParts = Lesson & { start: ReturnType<typeof zonedParts>; end: ReturnType<typeof zonedParts> };
@@ -230,8 +232,12 @@ export function OwnerPlanner({
   unconnectedStudents = [],
   invoicePayers = [],
   quickActionsTargetId,
+  studentRecordBasePath,
+  teacherRecordBasePath,
 }: Props) {
   const router = useRouter();
+  const resolvedStudentRecordBasePath = studentRecordBasePath ?? `/schools/${schoolId}/students`;
+  const resolvedTeacherRecordBasePath = teacherRecordBasePath === null ? null : teacherRecordBasePath ?? `/schools/${schoolId}/staff`;
   const [view, setView] = useState<View>("week");
   const [anchorKey, setAnchorKey] = useState(initialDate);
   const soloTeaching = teachingModeFor(teachers) === "solo";
@@ -626,6 +632,8 @@ export function OwnerPlanner({
           productName={productNames[selectedLesson.product_id] ?? "Lesson"}
           instrumentName={selectedLesson.instrument_id ? instrumentNames[selectedLesson.instrument_id] ?? "Instrument not found" : "Not recorded"}
           place={placeDetails[selectedLesson.place_id] ?? { name: "Place not set", details: null }}
+          studentRecordBasePath={resolvedStudentRecordBasePath}
+          teacherRecordBasePath={resolvedTeacherRecordBasePath}
           canReschedule={canReschedule}
           canCollectPayment={canCollectPayment}
           paidSeparately={paidLessonIds.includes(selectedLesson.id)}
@@ -1239,6 +1247,8 @@ function LessonSheet({
   productName,
   instrumentName,
   place,
+  studentRecordBasePath,
+  teacherRecordBasePath,
   canReschedule,
   canCollectPayment,
   paidSeparately,
@@ -1256,6 +1266,8 @@ function LessonSheet({
   productName: string;
   instrumentName: string;
   place: { name: string; details: string | null };
+  studentRecordBasePath: string;
+  teacherRecordBasePath: string | null;
   canReschedule: boolean;
   canCollectPayment: boolean;
   paidSeparately: boolean;
@@ -1267,12 +1279,12 @@ function LessonSheet({
 }) {
   const duration = lesson.end.minutes - lesson.start.minutes;
   return (
-      <LessonDrawerShell titleId="lesson-sheet-title" eyebrow={lessonEventDescriptor(lesson.status).label} title={<Link href={`/schools/${schoolId}/students/${lesson.student_id}`} className="hover:text-brand">{student?.name ?? "Student"}</Link>} onClose={onClose} width="wide">
+      <LessonDrawerShell titleId="lesson-sheet-title" eyebrow={lessonEventDescriptor(lesson.status).label} title={<Link href={`${studentRecordBasePath}/${lesson.student_id}`} className="hover:text-brand">{student?.name ?? "Student"}</Link>} onClose={onClose} width="wide">
         <section className="rounded-card bg-surface-raised p-5 shadow-[var(--ui-shadow-soft)]">
         <dl className="grid gap-1">
           <Detail label="Date" value={new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(fromKey(lesson.start.dateKey))} />
           <Detail label="Time" value={`${clock(lesson.start.minutes)}–${clock(lesson.end.minutes)} · ${duration} minutes`} />
-          <div className="grid grid-cols-[6rem_1fr] gap-5 rounded-control px-3 py-3 text-sm odd:bg-canvas/55"><dt className="text-muted">Teacher</dt><dd><Link href={`/schools/${schoolId}/staff/${lesson.teacher_id}`} className="hover:text-brand">{teacherName}</Link></dd></div>
+          <div className="grid grid-cols-[6rem_1fr] gap-5 rounded-control px-3 py-3 text-sm odd:bg-canvas/55"><dt className="text-muted">Teacher</dt><dd>{teacherRecordBasePath ? <Link href={`${teacherRecordBasePath}/${lesson.teacher_id}`} className="hover:text-brand">{teacherName}</Link> : teacherName}</dd></div>
           <Detail label="Instrument" value={instrumentName} />
           <Detail label="Place" value={place.details ? `${place.name} · ${place.details}` : place.name} />
           <Detail label="Lesson" value={productName} />
@@ -1311,7 +1323,7 @@ function LessonSheet({
 
         <section className="rounded-card bg-surface-raised p-5">
           <h3 className="font-display text-2xl font-normal">People</h3>
-          <div className="mt-5 rounded-control bg-canvas/60 p-4"><p className="text-xs uppercase tracking-[0.12em] text-muted">Student</p><p className="mt-2 text-sm"><Link href={`/schools/${schoolId}/students/${lesson.student_id}`} className="hover:text-brand">{student?.name}</Link></p>{student?.email ? <p className="mt-1 text-sm text-muted">{student.email}</p> : null}{student?.phone ? <p className="mt-1 text-sm text-muted">{student.phone}</p> : null}</div>
+          <div className="mt-5 rounded-control bg-canvas/60 p-4"><p className="text-xs uppercase tracking-[0.12em] text-muted">Student</p><p className="mt-2 text-sm"><Link href={`${studentRecordBasePath}/${lesson.student_id}`} className="hover:text-brand">{student?.name}</Link></p>{student?.email ? <p className="mt-1 text-sm text-muted">{student.email}</p> : null}{student?.phone ? <p className="mt-1 text-sm text-muted">{student.phone}</p> : null}</div>
           <div className="mt-3 rounded-control bg-canvas/60 p-4">
           <h3 className="font-display text-2xl font-normal">Parent or guardian</h3>
           {student?.contacts.length ? student.contacts.map((contact) => (
