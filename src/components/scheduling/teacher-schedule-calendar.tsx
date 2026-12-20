@@ -56,6 +56,8 @@ export function TeacherScheduleCalendar({
     lessonCreationOptions={lessonCreationOptions}
     finderSize="detail"
     showLessonFinder={false}
+    studentRecordBasePath={`/schools/${schoolId}/teacher/students`}
+    teacherRecordBasePath={null}
     rescheduleMode={rescheduleMode}
     rescheduleAction={rescheduleAction}
   />;

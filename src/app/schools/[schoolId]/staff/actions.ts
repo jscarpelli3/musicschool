@@ -153,7 +153,7 @@ async function deliverTeacherAccess(schoolId: string, teacherId: string, email: 
   }
 
   const origin = (process.env.APP_URL ?? "https://app.commontime.studio").replace(/\/$/, "");
-  const loginUrl = `${origin}/login?email=${encodeURIComponent(email)}&next=${encodeURIComponent(`/schools/${schoolId}/teacher`)}`;
+  const loginUrl = `${origin}/login?invite=teacher&email=${encodeURIComponent(email)}&next=${encodeURIComponent(`/schools/${schoolId}/teacher`)}`;
   const message = teacherInvitationEmail({ schoolName: invitation.school_name, teacherName: invitation.teacher_name, loginUrl });
   const admin = createAdminClient();
   const { data: schoolEmail } = await supabase.from("schools").select("reply_to_email").eq("id", schoolId).maybeSingle();

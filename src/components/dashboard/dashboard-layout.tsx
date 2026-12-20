@@ -8,7 +8,7 @@ import { PageHeading } from "@/components/ui/page-heading";
 
 type DashboardSection={id:DashboardSectionId;title:string;description:string;content:ReactNode;hasMenu?:boolean};
 
-export function DashboardLayout({schoolId,sections,initialSettings,save,dailyBriefing}:{schoolId:string;sections:DashboardSection[];initialSettings:unknown;save:(schoolId:string,settings:DashboardLayoutSettings)=>Promise<void>;dailyBriefing?:{profileId:string;dateKey:string;dateLabel:string;lessonNames:string[];teacherLessons:Array<{name:string;count:number}>;invoiceCount:number;rescheduleCount:number;forceOpen?:boolean}}){
+export function DashboardLayout({schoolId,sections,initialSettings,save,dailyBriefing}:{schoolId:string;sections:DashboardSection[];initialSettings:unknown;save:(schoolId:string,settings:DashboardLayoutSettings)=>Promise<void>;dailyBriefing?:{profileId:string;dateKey:string;dateLabel:string;lessonNames:string[];teacherLessons:Array<{name:string;count:number}>;invoiceCount:number;rescheduleCount:number;soloTeaching?:{lessonCount:number;waitingToLog:number;nextLesson:string|null};forceOpen?:boolean}}){
   const available=sections.map((section)=>section.id);
   const initial=normalizeDashboardLayout(initialSettings,available);
   const[settings,setSettings]=useState(initial);
