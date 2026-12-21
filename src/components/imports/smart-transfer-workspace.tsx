@@ -5,6 +5,17 @@ import { MdCheckCircle, MdDeleteOutline, MdDescription, MdUploadFile, MdWarningA
 import { inspectMindbodyExport, mindbodyExportKinds, type MindbodyExportKind, type MindbodyInspection } from "@/lib/imports/mindbody-inspector";
 
 type InspectedFile = { id: string; name: string; text: string; forcedKind: MindbodyExportKind | "auto"; inspection: MindbodyInspection };
+type TransferSource = "mindbody" | "my_music_staff" | "opus1" | "makemusic_studio" | "google_calendar" | "spreadsheet" | "other";
+
+const transferSources: Array<{ value: TransferSource; label: string; guided: boolean }> = [
+  { value: "mindbody", label: "MINDBODY", guided: true },
+  { value: "my_music_staff", label: "My Music Staff", guided: false },
+  { value: "opus1", label: "Opus1.io", guided: false },
+  { value: "makemusic_studio", label: "MakeMusic Studio", guided: false },
+  { value: "google_calendar", label: "Google Calendar export", guided: false },
+  { value: "spreadsheet", label: "Spreadsheet or CSV", guided: false },
+  { value: "other", label: "Another system", guided: false },
+];
 
 const kindLabels: Record<MindbodyExportKind, string> = {
   clients: "Clients and contact details",
@@ -25,6 +36,7 @@ const fieldLabels: Record<string, string> = {
 export function SmartTransferWorkspace() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<InspectedFile[]>([]);
+  const [source, setSource] = useState<TransferSource | "">("");
   const [message, setMessage] = useState("");
   const [reading, setReading] = useState(false);
 
@@ -49,18 +61,20 @@ export function SmartTransferWorkspace() {
 
   const errorCount = files.reduce((count, file) => count + file.inspection.issues.filter((issue) => issue.severity === "error").length, 0);
   const totalRows = files.reduce((count, file) => count + file.inspection.rowCount, 0);
+  const selectedSource = transferSources.find((item) => item.value === source);
   return <div className="mt-7 grid gap-6">
     <section className="ui-card overflow-hidden">
       <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <div><p className="text-xs uppercase tracking-[0.14em] text-brand">Transfer source</p><h2 className="mt-2 font-display text-4xl">MINDBODY</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-muted">Bring the working parts of the school into Common Time: people, relationships, teachers, services, locations, availability, and lessons. Start with exported spreadsheets and review every mapping before anything is imported.</p></div>
+        <div><p className="text-xs uppercase tracking-[0.14em] text-brand">Smart transfer</p><h2 className="mt-2 font-display text-4xl">Bring your school data with you.</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-muted">Start with exported files and review how people, relationships, teachers, services, locations, availability, and lessons will fit into Common Time.</p><label className="mt-6 block max-w-md"><span className="mb-2 block text-sm font-medium">Where is your data coming from?</span><select value={source} onChange={(event) => { setSource(event.target.value as TransferSource | ""); setFiles([]); setMessage(""); }} className="h-12 w-full rounded-control border border-line bg-canvas px-4 text-sm"><option value="">Choose a source</option>{transferSources.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label></div>
         <div className="rounded-control border border-brand/30 bg-brand/10 p-5"><p className="text-sm font-medium">Inspection happens first</p><p className="mt-2 text-xs leading-5 text-muted">Files are read in this browser for the preview below. This step does not add, edit, or remove school records.</p></div>
       </div>
-      <div className="border-t border-line bg-surface/55 p-6 sm:p-8">
+      {selectedSource ? <div className="border-t border-line bg-surface/55 p-6 sm:p-8">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-medium">{selectedSource.label}</p><p className="mt-1 text-xs text-muted">{selectedSource.guided ? "Guided source mapping is available." : "Common Time will inspect the columns and build a general mapping preview."}</p></div>{!selectedSource.guided ? <span className="rounded-full border border-line bg-canvas px-3 py-1 text-xs text-muted">General mapping</span> : null}</div>
         <input ref={inputRef} type="file" multiple accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" onChange={(event) => void inspectFiles(event.target.files)} className="sr-only" />
         <button type="button" disabled={reading} onClick={() => inputRef.current?.click()} className="flex min-h-36 w-full flex-col items-center justify-center border border-dashed border-brand/50 bg-canvas px-5 py-8 text-center transition hover:border-brand hover:bg-brand/5 disabled:opacity-60"><MdUploadFile aria-hidden className="text-4xl text-brand"/><span className="mt-3 font-medium">{reading ? "Reading files…" : "Choose exported files"}</span><span className="mt-2 text-xs text-muted">CSV, TSV, or text · up to 10 MB each · select several at once</span></button>
-        <p className="mt-3 text-xs leading-5 text-muted">If MINDBODY gives you an Excel file, open it and save a copy as CSV first. The original export remains unchanged.</p>
+        <p className="mt-3 text-xs leading-5 text-muted">If you have an Excel file, open it and save a copy as CSV first. The original export remains unchanged.</p>
         {message ? <p role="alert" className="mt-4 text-sm text-danger">{message}</p> : null}
-      </div>
+      </div> : <div className="border-t border-line bg-surface/55 px-6 py-5 text-sm text-muted sm:px-8">Choose the system or file type you are moving from to begin.</div>}
     </section>
 
     {files.length ? <section className="ui-card p-6 sm:p-8">
@@ -73,7 +87,7 @@ export function SmartTransferWorkspace() {
       <TransferStep number="3" title="Transfer" detail="Approve one reconciled plan, then verify the imported school totals."/>
     </section>}
 
-    <section className="ui-card p-6 opacity-70 sm:p-8"><p className="text-xs uppercase tracking-[0.14em] text-muted">More sources later</p><h2 className="mt-2 font-display text-3xl">The transfer center can grow.</h2><p className="mt-3 max-w-3xl text-sm leading-7 text-muted">MINDBODY is the first guided source. The same inspect, map, preview, and reconcile process can support other scheduling systems and ordinary spreadsheets without creating a separate migration experience for each one.</p></section>
+    <section className="ui-card p-6 opacity-70 sm:p-8"><p className="text-xs uppercase tracking-[0.14em] text-muted">One transfer process</p><h2 className="mt-2 font-display text-3xl">Different sources, the same careful review.</h2><p className="mt-3 max-w-3xl text-sm leading-7 text-muted">Every source follows the same inspect, map, preview, and reconcile process. Guided mappings can become more specific as we validate exports from each system.</p></section>
   </div>;
 }
 
