@@ -56,6 +56,7 @@ export async function createFamilyCardSetup(
   schoolId: string,
   billingAccountId: string,
   actorProfileId: string,
+  returnPath?: string,
 ) {
   const admin = createAdminClient();
   const livemode = getStripeMode() === "live";
@@ -252,7 +253,7 @@ export async function createFamilyCardSetup(
   }
 
   try {
-    const familyPath = `/schools/${schoolId}/families/${billingAccountId}`;
+    const familyPath = returnPath ?? `/schools/${schoolId}/families/${billingAccountId}`;
     let session;
     try {
       session = await stripe.checkout.sessions.create(

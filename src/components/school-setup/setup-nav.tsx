@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { IconType } from "react-icons";
-import { MdCreditCard, MdNotifications, MdPalette, MdPolicy, MdSchool, MdTune } from "react-icons/md";
+import { MdCreditCard, MdMoveToInbox, MdNotifications, MdPalette, MdPolicy, MdSchool, MdTune } from "react-icons/md";
 
 const tabs = [
   { key: "info", label: "School info", path: "setup", icon: MdSchool },
@@ -9,6 +9,7 @@ const tabs = [
   { key: "payments", label: "Payments", path: "payments", icon: MdCreditCard },
   { key: "notifications", label: "Notifications", path: "notification-settings", icon: MdNotifications },
   { key: "appearance", label: "Appearance", path: "appearance", icon: MdPalette },
+  { key: "transfer", label: "Smart transfer", path: "transfer", icon: MdMoveToInbox },
 ] as const;
 
 export type SetupTab = (typeof tabs)[number]["key"];

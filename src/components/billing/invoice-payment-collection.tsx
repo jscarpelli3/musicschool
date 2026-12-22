@@ -105,6 +105,7 @@ export function InvoicePaymentCollection({
   >(null);
   const [ledgerPending, setLedgerPending] = useState(false);
   const [ledgerMessage, setLedgerMessage] = useState("");
+  const [reversalEntry, setReversalEntry] = useState<Settlement | null>(null);
   const deadline = useRef(0);
 
   async function checkPayment(startWindow = false) {
@@ -629,6 +630,7 @@ export function InvoicePaymentCollection({
                           reference: input.reference,
                           note: input.note,
                           sourceEntryId: input.sourceEntryId,
+                          sendReceipt: input.sendReceipt,
                         },
                       );
                   setLedgerMessage(result.message);
@@ -638,6 +640,7 @@ export function InvoicePaymentCollection({
                     router.refresh();
                   }
                   setLedgerPending(false);
+                  return result;
                 }}
               />
             ) : null}
@@ -691,29 +694,10 @@ export function InvoicePaymentCollection({
                             <button
                               type="button"
                               disabled={ledgerPending}
-                              onClick={async () => {
-                                setLedgerPending(true);
-                                const result = await recordInvoiceSettlement(
-                                  schoolId,
-                                  billingAccountId,
-                                  billingPeriodId,
-                                  {
-                                    type: "reversal",
-                                    amountCents: entry.amountCents,
-                                    note: "Owner reversed the prior ledger entry.",
-                                    sourceEntryId: entry.id,
-                                  },
-                                );
-                                setLedgerMessage(result.message);
-                                if (result.ok) {
-                                  await checkPayment();
-                                  router.refresh();
-                                }
-                                setLedgerPending(false);
-                              }}
+                              onClick={() => setReversalEntry(entry)}
                               className="text-danger underline-offset-4 hover:underline"
                             >
-                              Reverse
+                              {entry.entryType === "write_off" ? "Undo write-off" : "Undo recorded payment"}
                             </button>
                           ) : null}
                         </span>
@@ -772,6 +756,41 @@ export function InvoicePaymentCollection({
                     </div>
                   ))}
                 </div>
+                {reversalEntry ? (
+                  <div className="mt-4 rounded-control border border-danger/35 bg-danger/10 p-4">
+                    <p className="text-sm font-medium text-ink">Undo this {reversalEntry.entryType === "write_off" ? "write-off" : "recorded payment"}?</p>
+                    <p className="mt-1 text-xs leading-5 text-muted">
+                      This restores {new Intl.NumberFormat("en-US", { style: "currency", currency }).format(reversalEntry.amountCents / 100)} to the invoice balance. No money will be moved, and both entries remain in the audit history.
+                    </p>
+                    <div className="mt-3 max-w-sm">
+                      <HoldToConfirm
+                        compact
+                        action={async () => {
+                          setLedgerPending(true);
+                          const result = await recordInvoiceSettlement(schoolId, billingAccountId, billingPeriodId, {
+                            type: "reversal",
+                            amountCents: reversalEntry.amountCents,
+                            note: reversalEntry.entryType === "write_off" ? "Owner undid the balance write-off." : "Owner undid the recorded payment.",
+                            sourceEntryId: reversalEntry.id,
+                          });
+                          setLedgerMessage(result.message);
+                          if (result.ok) {
+                            setReversalEntry(null);
+                            await checkPayment();
+                            router.refresh();
+                          }
+                          setLedgerPending(false);
+                          return result;
+                        }}
+                        idleLabel="Hold to restore the invoice balance"
+                        holdingLabel={`Keep holding to undo the ${reversalEntry.entryType === "write_off" ? "write-off" : "payment"}…`}
+                        submittingLabel="Restoring balance…"
+                        successLabel={reversalEntry.entryType === "write_off" ? "Write-off undone" : "Payment entry undone"}
+                      />
+                    </div>
+                    <button type="button" disabled={ledgerPending} onClick={() => setReversalEntry(null)} className="text-sm text-muted">Keep {reversalEntry.entryType === "write_off" ? "write-off" : "payment"}</button>
+                  </div>
+                ) : null}
               </div>
             ) : null}
           </div>
@@ -820,7 +839,8 @@ function SettlementForm({
     note: string;
     sourceEntryId?: string;
     stripeAttemptId?: string;
-  }) => Promise<void>;
+    sendReceipt?: boolean;
+  }) => Promise<{ ok: boolean; message: string }>;
 }) {
   const refundableExternal = settlements.filter(
     (entry) =>
@@ -867,6 +887,7 @@ function SettlementForm({
   const [reference, setReference] = useState("");
   const [note, setNote] = useState("");
   const [date, setDate] = useState(localDateInputValue);
+  const [sendReceipt, setSendReceipt] = useState(true);
   const title =
     mode === "payment"
       ? "Record payment received elsewhere"
@@ -878,29 +899,30 @@ function SettlementForm({
       ? `Refund ${new Intl.NumberFormat("en-US", { style: "currency", currency }).format(Number(amountValue) || 0)}`
       : mode === "writeoff"
         ? "Write off balance"
-        : "Record payment";
+        : sendReceipt
+          ? "Record payment and send receipt"
+          : "Record payment only";
+  const submit = () => {
+    const amountCents = Math.round(Number(amountValue) * 100);
+    const [sourceKind, sourceId] = source.split(":");
+    return onSubmit({
+      type: mode === "payment" ? "external_payment" : mode === "writeoff" ? "write_off" : "external_refund",
+      method: mode === "payment" ? method : undefined,
+      amountCents,
+      occurredAt: `${date}T12:00:00`,
+      reference,
+      note,
+      sourceEntryId: sourceKind === "external" ? sourceId : undefined,
+      stripeAttemptId: sourceKind === "stripe" ? sourceId : undefined,
+      sendReceipt: mode === "payment" ? sendReceipt : undefined,
+    });
+  };
   return (
     <form
       className="mt-4 w-full min-w-0 max-w-full overflow-hidden rounded-card bg-surface-raised p-4"
       onSubmit={(event) => {
         event.preventDefault();
-        const amountCents = Math.round(Number(amountValue) * 100);
-        const [sourceKind, sourceId] = source.split(":");
-        void onSubmit({
-          type:
-            mode === "payment"
-              ? "external_payment"
-              : mode === "writeoff"
-                ? "write_off"
-                : "external_refund",
-          method: mode === "payment" ? method : undefined,
-          amountCents,
-          occurredAt: `${date}T12:00:00`,
-          reference,
-          note,
-          sourceEntryId: sourceKind === "external" ? sourceId : undefined,
-          stripeAttemptId: sourceKind === "stripe" ? sourceId : undefined,
-        });
+        void submit();
       }}
     >
       <h4 className="font-medium">{title}</h4>
@@ -995,17 +1017,40 @@ function SettlementForm({
           className="mt-1 min-h-20 w-full rounded-control border border-line bg-canvas px-3 py-2 text-sm text-ink"
         />
       </label>
+      {mode === "payment" ? (
+        <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-control border border-line bg-canvas p-3 text-sm">
+          <input
+            type="checkbox"
+            checked={sendReceipt}
+            onChange={(event) => setSendReceipt(event.target.checked)}
+            className="mt-1"
+          />
+          <span>
+            <strong className="block font-medium">Email a payment receipt to the family</strong>
+            <span className="mt-1 block text-xs leading-5 text-muted">
+              They receive the amount, date, statement balance, and lesson details, plus an optional secure path to set up future card payments. They do not need to change how they pay.
+            </span>
+          </span>
+        </label>
+      ) : null}
       <div className="mt-3 flex flex-wrap gap-2">
-        <button
-          disabled={pending}
-          className="rounded-control bg-ink px-4 py-2 text-sm text-canvas disabled:opacity-50"
-        >
-          {pending
-            ? mode === "refund"
-              ? "Refunding…"
-              : "Recording…"
-            : actionLabel}
-        </button>
+        {mode === "payment" ? (
+          <div className="w-full max-w-sm">
+            <HoldToConfirm
+              compact
+              action={submit}
+              disabled={pending || !date || !Number.isFinite(Number(amountValue)) || Number(amountValue) <= 0}
+              idleLabel={`Hold to ${actionLabel.toLowerCase()}`}
+              holdingLabel="Keep holding to record this payment…"
+              submittingLabel="Recording payment…"
+              successLabel="Payment recorded"
+            />
+          </div>
+        ) : (
+          <button disabled={pending} className="rounded-control bg-ink px-4 py-2 text-sm text-canvas disabled:opacity-50">
+            {pending ? mode === "refund" ? "Refunding…" : "Recording…" : actionLabel}
+          </button>
+        )}
         <button
           type="button"
           onClick={onCancel}
