@@ -1012,7 +1012,7 @@ function SettlementForm({
           <span>
             <strong className="block font-medium">Email a payment receipt to the family</strong>
             <span className="mt-1 block text-xs leading-5 text-muted">
-              They receive the amount, date, statement balance, and lesson details. They do not need to create an account or change how they pay.
+              They receive the amount, date, statement balance, and lesson details, plus an optional secure path to set up future card payments. They do not need to change how they pay.
             </span>
           </span>
         </label>

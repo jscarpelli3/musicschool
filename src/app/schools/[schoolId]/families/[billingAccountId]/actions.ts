@@ -1029,6 +1029,12 @@ export async function recordInvoiceSettlement(
         } else {
           const money = new Intl.NumberFormat("en-US", { style: "currency", currency: period.currency });
           const paymentDate = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric" }).format(new Date(input.occurredAt ?? Date.now()));
+          let paymentSetupUrl: string | null = null;
+          try {
+            paymentSetupUrl = await createFamilyCardSetup(schoolId, billingAccountId, profileId, "/portal");
+          } catch (setupError) {
+            console.info("Receipt sent without optional payment setup link", { settlementEntryId, setupError });
+          }
           const message = paymentReceiptEmail({
             schoolName: school.name,
             payerName: `${contact?.preferred_name || contact?.first_name || "there"}${contact?.last_name ? ` ${contact.last_name}` : ""}`,
@@ -1039,6 +1045,7 @@ export async function recordInvoiceSettlement(
             remainingBalance: money.format(invoice.outstandingCents / 100),
             paidInFull: invoice.outstandingCents === 0,
             portalUrl: `${appOrigin()}/portal`,
+            paymentSetupUrl,
             ...details,
           });
           try {
