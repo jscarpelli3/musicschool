@@ -97,10 +97,11 @@ const attentionStatuses = Object.entries(billingPeriodStates)
   .map(([status]) => status);
 
 export const loadSchoolInvoiceSummary = cache(async function loadSchoolInvoiceSummary(client: Client, schoolId: string, limit = 6) {
-  const [invoices, countResult] = await Promise.all([
+  const [invoices, countResult, outsidePaymentCountResult] = await Promise.all([
     loadSchoolInvoices(client, schoolId, limit),
     client.from("billing_periods").select("id", { count: "exact", head: true }).eq("school_id", schoolId).in("status", attentionStatuses),
+    client.from("billing_periods").select("id", { count: "exact", head: true }).eq("school_id", schoolId).eq("collection_method", "outside_only").in("status", attentionStatuses),
   ]);
-  if (countResult.error) throw new Error("Invoice attention count could not be loaded.");
-  return { invoices, attentionCount: countResult.count ?? 0 };
+  if (countResult.error || outsidePaymentCountResult.error) throw new Error("Invoice attention count could not be loaded.");
+  return { invoices, attentionCount: countResult.count ?? 0, outsidePaymentAttentionCount: outsidePaymentCountResult.count ?? 0 };
 });

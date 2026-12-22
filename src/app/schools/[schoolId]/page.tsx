@@ -38,7 +38,7 @@ export async function SchoolWorkspace({ schoolId, view, initialLessonId,previewD
   const lessonWindowEndIso = lessonWindowEnd.toISOString();
   const canManageSchool = capabilities.has("school.lessons.manage");
   const entitlementPromise = view === "dashboard" && canManageSchool ? loadServiceEntitlements(supabase, schoolId) : Promise.resolve([]);
-  const invoiceSummaryPromise = view === "dashboard" && capabilities.has("school.billing.manage") ? loadSchoolInvoiceSummary(supabase, schoolId, 6) : Promise.resolve({ invoices: [], attentionCount: 0 });
+  const invoiceSummaryPromise = view === "dashboard" && capabilities.has("school.billing.manage") ? loadSchoolInvoiceSummary(supabase, schoolId, 6) : Promise.resolve({ invoices: [], attentionCount: 0, outsidePaymentAttentionCount: 0 });
   const paidLessonsPromise = view === "dashboard" && capabilities.has("school.billing.manage")
     ? supabase.from("lesson_payment_requests").select("lesson_event_id").eq("school_id", schoolId).eq("status", "succeeded")
     : Promise.resolve({ data: [], error: null });
@@ -334,7 +334,7 @@ export async function SchoolWorkspace({ schoolId, view, initialLessonId,previewD
         sections={dashboardSections}
         initialSettings={dashboardLayoutPreference?.settings}
         save={saveDashboardLayout}
-        dailyBriefing={membership.role==="owner"?{profileId,dateKey:initialDate,dateLabel:todayLabel,lessonNames:todayLessonNames,teacherLessons:todayTeacherLessons,invoiceCount:invoiceSummary.attentionCount,rescheduleCount:entitlements.length,soloTeaching:soloMode?{lessonCount:soloTeachingLessons.length,waitingToLog:waitingSoloLogs,nextLesson:nextSoloLesson?.studentName??null}:undefined,forceOpen:previewDailyBriefing}:undefined}
+        dailyBriefing={membership.role==="owner"?{profileId,dateKey:initialDate,dateLabel:todayLabel,lessonNames:todayLessonNames,teacherLessons:todayTeacherLessons,invoiceCount:invoiceSummary.attentionCount,outsidePaymentInvoiceCount:invoiceSummary.outsidePaymentAttentionCount,rescheduleCount:entitlements.length,soloTeaching:soloMode?{lessonCount:soloTeachingLessons.length,waitingToLog:waitingSoloLogs,nextLesson:nextSoloLesson?.studentName??null}:undefined,forceOpen:previewDailyBriefing}:undefined}
       />:null}
     </main>
   );

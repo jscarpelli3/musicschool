@@ -2,11 +2,13 @@ import type {SupabaseClient} from "@supabase/supabase-js";
 import {createAdminClient} from "@/lib/supabase/admin";
 import {recordPlatformIncident} from "@/lib/monitoring/platform-incidents";
 import {sendPushToProfile} from "@/lib/push/server";
+import {billingPeriodStates} from "@/lib/domain/state-descriptors";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 type Delivery={id:string;profile_id:string;title:string;message:string;href:string};
 type DailyHello={id:string;profile_id:string;school_id:string;school_name:string;school_timezone:string;local_date:string;member_role:string};
+const openBillingStatuses=Object.entries(billingPeriodStates).filter(([,descriptor])=>!descriptor.terminal).map(([status])=>status);
 
 function localDate(iso:string,timeZone:string){const parts=new Intl.DateTimeFormat("en-US",{timeZone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(iso));const value=(type:string)=>parts.find((part)=>part.type===type)?.value??"";return`${value("year")}-${value("month")}-${value("day")}`;}
 
@@ -20,7 +22,13 @@ async function dailyHelloBody(admin:SupabaseClient,item:DailyHello){
   if(person.error)throw person.error;teacherId=person.data?.id??null;
  }
  const count=(lessons??[]).filter((lesson)=>localDate(lesson.starts_at,item.school_timezone)===item.local_date&&(!personal||(teacherId!==null&&lesson.teacher_id===teacherId))).length;
- if(["owner","admin"].includes(item.member_role))return count?`${count} ${count===1?"lesson is":"lessons are"} on today’s calendar at ${item.school_name}.`:`The calendar is clear today at ${item.school_name}.`;
+ if(["owner","admin"].includes(item.member_role)){
+  const outsidePayments=await admin.from("billing_periods").select("id",{count:"exact",head:true}).eq("school_id",item.school_id).eq("collection_method","outside_only").in("status",openBillingStatuses);
+  if(outsidePayments.error)throw outsidePayments.error;
+  const paymentCount=outsidePayments.count??0;
+  const schedule=count?`${count} ${count===1?"lesson is":"lessons are"} on today’s calendar.`:"The calendar is clear today.";
+  return paymentCount?`${schedule} ${paymentCount} outside ${paymentCount===1?"payment needs":"payments need"} checking.`:`${schedule} ${item.school_name}.`;
+ }
  return count?`You have ${count} ${count===1?"lesson":"lessons"} today at ${item.school_name}.`:`You have no lessons today at ${item.school_name}.`;
 }
 
