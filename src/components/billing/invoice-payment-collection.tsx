@@ -629,6 +629,7 @@ export function InvoicePaymentCollection({
                           reference: input.reference,
                           note: input.note,
                           sourceEntryId: input.sourceEntryId,
+                          sendReceipt: input.sendReceipt,
                         },
                       );
                   setLedgerMessage(result.message);
@@ -820,6 +821,7 @@ function SettlementForm({
     note: string;
     sourceEntryId?: string;
     stripeAttemptId?: string;
+    sendReceipt?: boolean;
   }) => Promise<void>;
 }) {
   const refundableExternal = settlements.filter(
@@ -867,6 +869,7 @@ function SettlementForm({
   const [reference, setReference] = useState("");
   const [note, setNote] = useState("");
   const [date, setDate] = useState(localDateInputValue);
+  const [sendReceipt, setSendReceipt] = useState(true);
   const title =
     mode === "payment"
       ? "Record payment received elsewhere"
@@ -878,7 +881,9 @@ function SettlementForm({
       ? `Refund ${new Intl.NumberFormat("en-US", { style: "currency", currency }).format(Number(amountValue) || 0)}`
       : mode === "writeoff"
         ? "Write off balance"
-        : "Record payment";
+        : sendReceipt
+          ? "Record payment and send receipt"
+          : "Record payment only";
   return (
     <form
       className="mt-4 w-full min-w-0 max-w-full overflow-hidden rounded-card bg-surface-raised p-4"
@@ -900,6 +905,7 @@ function SettlementForm({
           note,
           sourceEntryId: sourceKind === "external" ? sourceId : undefined,
           stripeAttemptId: sourceKind === "stripe" ? sourceId : undefined,
+          sendReceipt: mode === "payment" ? sendReceipt : undefined,
         });
       }}
     >
@@ -995,6 +1001,22 @@ function SettlementForm({
           className="mt-1 min-h-20 w-full rounded-control border border-line bg-canvas px-3 py-2 text-sm text-ink"
         />
       </label>
+      {mode === "payment" ? (
+        <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-control border border-line bg-canvas p-3 text-sm">
+          <input
+            type="checkbox"
+            checked={sendReceipt}
+            onChange={(event) => setSendReceipt(event.target.checked)}
+            className="mt-1"
+          />
+          <span>
+            <strong className="block font-medium">Email a payment receipt to the family</strong>
+            <span className="mt-1 block text-xs leading-5 text-muted">
+              They receive the amount, date, statement balance, and lesson details. They do not need to create an account or change how they pay.
+            </span>
+          </span>
+        </label>
+      ) : null}
       <div className="mt-3 flex flex-wrap gap-2">
         <button
           disabled={pending}

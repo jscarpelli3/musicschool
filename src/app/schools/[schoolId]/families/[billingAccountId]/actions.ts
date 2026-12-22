@@ -23,6 +23,7 @@ import {
   type BillingApprovalEmailLine,
 } from "@/lib/resend/billing-approval-email";
 import { billingStatementNoticeEmail } from "@/lib/resend/billing-statement-notice-email";
+import { paymentReceiptEmail } from "@/lib/resend/payment-receipt-email";
 import {
   normalizeReplyTo,
   schoolEmailSender,
@@ -961,6 +962,7 @@ export async function recordInvoiceSettlement(
     reference?: string;
     note?: string;
     sourceEntryId?: string;
+    sendReceipt?: boolean;
   },
 ) {
   const supabase = await createClient();
@@ -986,7 +988,8 @@ export async function recordInvoiceSettlement(
       limit: 20,
       windowSeconds: 3600,
     });
-    const { error } = await createAdminClient().rpc(
+    const admin = createAdminClient();
+    const { data: settlementEntryId, error } = await admin.rpc(
       "record_invoice_settlement_entry",
       {
         p_school_id: schoolId,
@@ -1005,10 +1008,63 @@ export async function recordInvoiceSettlement(
       },
     );
     if (error) throw error;
+    let receiptMessage = "";
+    if (input.type === "external_payment" && input.sendReceipt && settlementEntryId) {
+      const [{ data: school }, { data: account }, { data: period }] = await Promise.all([
+        supabase.from("schools").select("name,reply_to_email").eq("id", schoolId).single(),
+        supabase.from("billing_accounts").select("billing_contact_person_id").eq("school_id", schoolId).eq("id", billingAccountId).single(),
+        supabase.from("billing_periods").select("label,currency").eq("school_id", schoolId).eq("id", billingPeriodId).single(),
+      ]);
+      const { data: contact } = account?.billing_contact_person_id
+        ? await supabase.from("people").select("first_name,last_name,preferred_name,email").eq("school_id", schoolId).eq("id", account.billing_contact_person_id).maybeSingle()
+        : { data: null };
+      const email = contact?.email?.trim().toLowerCase() ?? "";
+      if (!school || !period || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        receiptMessage = " Add a valid payer email before sending a receipt.";
+      } else {
+        const invoice = await readPreparedInvoice(schoolId, billingAccountId, billingPeriodId);
+        const details = await readBillingApprovalEmailDetails(schoolId, billingPeriodId, period.currency);
+        if (!invoice || !details) {
+          receiptMessage = " The payment was recorded, but the receipt details could not be prepared.";
+        } else {
+          const money = new Intl.NumberFormat("en-US", { style: "currency", currency: period.currency });
+          const paymentDate = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric" }).format(new Date(input.occurredAt ?? Date.now()));
+          const message = paymentReceiptEmail({
+            schoolName: school.name,
+            payerName: `${contact?.preferred_name || contact?.first_name || "there"}${contact?.last_name ? ` ${contact.last_name}` : ""}`,
+            periodLabel: period.label,
+            amountReceived: money.format(input.amountCents / 100),
+            paymentDate,
+            paymentMethod: (input.method ?? "outside payment").replaceAll("_", " "),
+            remainingBalance: money.format(invoice.outstandingCents / 100),
+            paidInFull: invoice.outstandingCents === 0,
+            portalUrl: `${appOrigin()}/portal`,
+            ...details,
+          });
+          try {
+            await sendResendEmail({
+              from: schoolEmailSender(school.name),
+              to: email,
+              subject: message.subject,
+              html: message.html,
+              text: message.text,
+              replyTo: normalizeReplyTo(school.reply_to_email),
+              idempotencyKey: `payment-receipt-${settlementEntryId}`,
+            });
+            receiptMessage = ` A receipt was emailed to ${email}.`;
+          } catch (receiptError) {
+            console.error("Outside payment recorded but receipt delivery failed", { settlementEntryId, receiptError });
+            receiptMessage = receiptError instanceof ResendUnknownOutcomeError
+              ? " Receipt delivery is uncertain; do not send it again yet."
+              : " The payment was recorded, but the receipt email was not sent.";
+          }
+        }
+      }
+    }
     revalidatePath(`/schools/${schoolId}/families/${billingAccountId}`);
     const message =
       input.type === "external_payment"
-        ? "Payment received elsewhere was recorded."
+        ? `Payment received elsewhere was recorded.${receiptMessage}`
         : input.type === "write_off"
           ? "The balance write-off was recorded."
           : input.type === "external_refund"
