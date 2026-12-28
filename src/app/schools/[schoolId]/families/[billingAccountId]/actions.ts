@@ -1507,9 +1507,27 @@ export async function lockFamilyBillingPeriod(
     p_billing_period_id: billingPeriodId,
   });
   if (error || !data) {
-    const message = error?.message.includes("positive line items")
-      ? "Add at least one positive charge before locking."
-      : "This draft could not be locked. Its prior state is unchanged.";
+    console.error("Billing period lock failed", {
+      schoolId,
+      billingAccountId,
+      billingPeriodId,
+      code: error?.code,
+      message: error?.message,
+      details: error?.details,
+      hint: error?.hint,
+    });
+    const detail = error?.message ?? "";
+    const message = detail.includes("positive line items")
+      ? "This invoice has no positive charge to lock. Add or restore at least one charge, then try again."
+      : detail.includes("invoice_source_already_allocated")
+        ? "One of these lessons is already locked on another invoice. Reload this invoice to remove the duplicate before trying again."
+        : detail.includes("billing_period_is_not_lockable")
+          ? "This invoice changed after it was opened. Reload it to see its current status."
+          : detail.includes("not_authorized")
+            ? "Your account cannot lock invoices for this school. Ask the owner to review your billing access."
+            : detail.includes("billing_period_not_found")
+              ? "This invoice no longer exists. Close this window and reopen the family’s invoices."
+              : "The invoice could not be locked. Reload it and try once more; if it still fails, contact Common Time support with this invoice open.";
     return { ok: false, message };
   }
 
